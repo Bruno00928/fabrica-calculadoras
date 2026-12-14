@@ -9,7 +9,7 @@ export const SITIO = {
 	/** Persona o empresa responsable del sitio (aparece en el Aviso Legal y la Política de Privacidad). */
 	titular: 'Fábrica de Calculadoras',
 	/** Correo de soporte y de ejercicio de derechos de privacidad. */
-	correoSoporte: 'soporte@ejemplo-calculadoras.com',
+	correoSoporte: 'realmix2026@gmail.com',
 	/** Fecha de la última actualización de los textos legales (formato AAAA-MM-DD). */
 	legalActualizado: '2026-12-13',
 };
