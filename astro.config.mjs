@@ -7,9 +7,9 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  // Dominio de producción. TEMPORAL: reemplazar por el dominio real antes de publicar.
+  // Dominio de producción (Vercel). Si se conecta un dominio propio, cambiarlo aquí.
   // Se usa para las URL canónicas, el sitemap y robots.txt.
-  site: 'https://ejemplo-calculadoras.com',
+  site: 'https://fabrica-calculadoras-black.vercel.app',
 
   // Todas las URL terminan en "/" (una sola versión canónica por página).
   trailingSlash: 'always',
