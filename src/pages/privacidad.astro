@@ -1,0 +1,109 @@
+---
+import PaginaInformativa from '../layouts/PaginaInformativa.astro';
+import { SITIO } from '../lib/sitio';
+
+const dominio = Astro.site?.hostname ?? '';
+---
+
+<PaginaInformativa
+	title={`Política de Privacidad y Cookies | ${SITIO.nombre}`}
+	description={`Cómo ${SITIO.nombre} trata tus datos personales, qué cookies utiliza (incluidas las de publicidad de Google AdSense) y cómo puedes gestionarlas.`}
+	h1="Política de Privacidad y Cookies"
+	intro="Explicamos de forma clara qué datos se recogen al usar este sitio, para qué se usan y cómo puedes controlarlos."
+>
+	<div class="prosa">
+		<h2 id="responsable">1. Responsable del sitio</h2>
+		<p>
+			El sitio web <strong>{dominio}</strong> (en adelante, «el sitio») es operado por <strong>{SITIO.titular}</strong>.
+			Para cualquier consulta sobre privacidad puedes escribirnos a <a href={`mailto:${SITIO.correoSoporte}`}>{SITIO.correoSoporte}</a>.
+		</p>
+
+		<h2 id="datos-calculadoras">2. Los datos que ingresas en las calculadoras</h2>
+		<p>
+			Todos los cálculos se realizan <strong>directamente en tu navegador</strong>. Los montos, sueldos y demás valores que escribes en las
+			calculadoras <strong>no se envían ni se almacenan</strong> en nuestros servidores. Al cerrar o recargar la página, esos datos desaparecen.
+		</p>
+
+		<h2 id="datos-recogidos">3. Datos que se recogen automáticamente</h2>
+		<p>Como la mayoría de sitios web, al visitarnos se pueden registrar datos técnicos no identificativos, como:</p>
+		<ul>
+			<li>Dirección IP (que puede anonimizarse), tipo de navegador y sistema operativo.</li>
+			<li>Páginas visitadas, fecha y hora de acceso y página de procedencia.</li>
+			<li>Identificadores de cookies y tecnologías similares descritas en la sección 5.</li>
+		</ul>
+		<p>Estos datos se usan para mantener el sitio seguro, medir su uso de forma agregada, mejorar el contenido y mostrar publicidad.</p>
+
+		<h2 id="contacto">4. Datos que nos envías voluntariamente</h2>
+		<p>
+			Si nos escribes por correo electrónico, utilizaremos tu dirección y el contenido del mensaje únicamente para responderte. No los cederemos a
+			terceros ni los usaremos con fines comerciales, y los conservaremos solo el tiempo necesario para atender tu consulta.
+		</p>
+
+		<h2 id="cookies">5. Uso de cookies</h2>
+		<p>
+			Las cookies son pequeños archivos que un sitio web guarda en tu navegador. Este sitio puede utilizar los siguientes tipos:
+		</p>
+		<ul>
+			<li><strong>Técnicas o necesarias:</strong> permiten el funcionamiento básico del sitio y recordar tus preferencias de consentimiento.</li>
+			<li><strong>Analíticas:</strong> nos ayudan a entender, de forma agregada y anónima, cómo se usa el sitio (por ejemplo, Google Analytics).</li>
+			<li><strong>Publicitarias:</strong> permiten mostrar anuncios y medir su rendimiento (Google AdSense y sus socios).</li>
+		</ul>
+
+		<h2 id="adsense">6. Publicidad de Google AdSense</h2>
+		<p>Este sitio utiliza Google AdSense, un servicio de publicidad de Google LLC. En relación con este servicio:</p>
+		<ul>
+			<li>Proveedores externos, incluido Google, utilizan cookies para mostrar anuncios basados en las visitas anteriores que has hecho a este sitio web o a otros sitios web.</li>
+			<li>
+				Las cookies de publicidad permiten a Google y a sus socios mostrarte anuncios en función de tus visitas a este y a otros sitios de Internet.
+			</li>
+			<li>
+				Puedes inhabilitar la publicidad personalizada en la
+				<a href="https://adssettings.google.com/" rel="noopener" target="_blank">Configuración de anuncios de Google</a>.
+				También puedes inhabilitar las cookies de proveedores externos para publicidad personalizada en
+				<a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">www.aboutads.info</a>.
+			</li>
+			<li>
+				Si no has habilitado la publicidad personalizada, se mostrarán anuncios no personalizados, que pueden usar cookies para limitar la frecuencia,
+				generar informes agregados y combatir el fraude.
+			</li>
+			<li>
+				Puedes consultar cómo usa Google los datos en
+				<a href="https://policies.google.com/technologies/partner-sites?hl=es" rel="noopener" target="_blank">Cómo utiliza Google la información de los sitios que usan sus servicios</a>
+				y en su <a href="https://policies.google.com/technologies/ads?hl=es" rel="noopener" target="_blank">política de publicidad</a>.
+			</li>
+		</ul>
+
+		<h2 id="consentimiento">7. Consentimiento y gestión de cookies</h2>
+		<p>
+			Cuando la normativa aplicable lo exija (por ejemplo, para visitantes del Espacio Económico Europeo, el Reino Unido o Suiza), te pediremos tu
+			consentimiento mediante un aviso antes de instalar cookies no necesarias. Puedes retirar o modificar tu consentimiento en cualquier momento.
+		</p>
+		<p>
+			Además, puedes bloquear o eliminar las cookies desde la configuración de tu navegador (Chrome, Firefox, Safari, Edge u otros). Ten en cuenta que
+			desactivarlas puede afectar a algunas funciones del sitio.
+		</p>
+
+		<h2 id="terceros">8. Terceros y transferencias internacionales</h2>
+		<p>
+			Los proveedores mencionados (como Google) pueden tratar datos en servidores ubicados fuera de tu país. Estos proveedores aplican sus propias
+			políticas de privacidad y garantías para las transferencias internacionales de datos.
+		</p>
+
+		<h2 id="derechos">9. Tus derechos</h2>
+		<p>
+			De acuerdo con la normativa de protección de datos aplicable en tu país (por ejemplo, la Ley N.° 29733 de Protección de Datos Personales en el
+			Perú), puedes ejercer tus derechos de acceso, rectificación, cancelación u oposición escribiendo a
+			<a href={`mailto:${SITIO.correoSoporte}`}>{SITIO.correoSoporte}</a>. También puedes presentar una reclamación ante la autoridad de protección
+			de datos competente.
+		</p>
+
+		<h2 id="menores">10. Menores de edad</h2>
+		<p>Este sitio no está dirigido a menores de edad ni recoge conscientemente datos personales de menores.</p>
+
+		<h2 id="cambios">11. Cambios en esta política</h2>
+		<p>
+			Podemos actualizar esta política para reflejar cambios legales o del servicio. La fecha de la última actualización figura al inicio de esta
+			página.
+		</p>
+	</div>
+</PaginaInformativa>

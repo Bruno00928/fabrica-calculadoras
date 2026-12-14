@@ -1,0 +1,266 @@
+---
+/**
+ * Motor interactivo genérico. Renderiza los campos del array `inputs` (number, boolean, select)
+ * y calcula con `src/lib/calculos.ts`, que lee todos los valores desde `parametros_globales`.
+ */
+import type { Calculadora, Pais } from '../lib/tipos';
+import { calcular, type Valores } from '../lib/calculos';
+import { etiquetaOpcion } from '../lib/datos';
+
+interface Props {
+	calculadora: Calculadora;
+	pais: Pais;
+}
+
+const { calculadora: calc, pais } = Astro.props;
+
+const valoresIniciales: Valores = Object.fromEntries(calc.inputs.map((i) => [i.id, i.default]));
+const inicial = calcular(calc.tipo_calculo, valoresIniciales, pais.parametros_globales, pais.meta);
+
+const config = {
+	tipo: calc.tipo_calculo,
+	titulo: calc.titulo,
+	parametros: pais.parametros_globales,
+	meta: pais.meta,
+	inputs: calc.inputs.map((i) => ({
+		...i,
+		etiquetas: i.options ? Object.fromEntries(i.options.map((o) => [o, etiquetaOpcion(pais, o)])) : undefined,
+	})),
+};
+
+const campo =
+	'block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 shadow-sm focus:border-navy-500 focus:outline-none focus:ring-2 focus:ring-navy-200';
+---
+
+<section
+	data-calculadora
+	class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg"
+	aria-label={`Calculadora: ${calc.titulo}`}
+>
+	<script type="application/json" data-config set:html={JSON.stringify(config)} />
+	<div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+		<form class="space-y-5 p-5 sm:p-6" novalidate onsubmit="return false">
+			<h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500">Tus datos</h2>
+			{calc.inputs.map((input) => {
+				const id = `campo-${input.id}`;
+				if (input.type === 'boolean') {
+					return (
+						<label for={id} class="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+							<span class="text-sm font-medium text-slate-700">{input.label}</span>
+							<span class="relative inline-flex shrink-0 items-center">
+								<input id={id} name={input.id} type="checkbox" class="peer sr-only" checked={input.default === true} />
+								<span class="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-navy-700 peer-focus-visible:ring-2 peer-focus-visible:ring-navy-300" />
+								<span class="absolute left-0.5 size-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+							</span>
+						</label>
+					);
+				}
+				if (input.type === 'select') {
+					return (
+						<div>
+							<label for={id} class="mb-1.5 block text-sm font-medium text-slate-700">{input.label}</label>
+							<select id={id} name={input.id} class={campo}>
+								{input.options?.map((o) => (
+									<option value={o} selected={o === input.default}>{etiquetaOpcion(pais, o)}</option>
+								))}
+							</select>
+						</div>
+					);
+				}
+				return (
+					<div>
+						<label for={id} class="mb-1.5 block text-sm font-medium text-slate-700">{input.label}</label>
+						<input
+							id={id}
+							name={input.id}
+							type="number"
+							inputmode="decimal"
+							step="any"
+							min={input.min}
+							max={input.max}
+							value={String(input.default)}
+							class={campo}
+						/>
+					</div>
+				);
+			})}
+		</form>
+
+		<div class="border-t border-slate-200 bg-slate-50 p-5 sm:p-6 lg:border-l lg:border-t-0" aria-live="polite">
+			<div class="rounded-xl bg-navy-900 p-5 text-white">
+				<p data-r="etiqueta" class="text-sm text-navy-200">{inicial.principal.etiqueta}</p>
+				<p data-r="valor" class="mt-1 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">{inicial.principal.valor}</p>
+				<dl data-r="resumen" class="mt-4 grid grid-cols-2 gap-3 border-t border-navy-700 pt-4 empty:hidden">
+					{inicial.resumen.map((r) => (
+						<div>
+							<dt class="text-xs text-navy-300">{r.etiqueta}</dt>
+							<dd class="font-semibold tabular-nums">{r.valor}</dd>
+						</div>
+					))}
+				</dl>
+			</div>
+
+			<h3 class="mt-6 text-sm font-semibold uppercase tracking-wider text-slate-500">Desglose paso a paso</h3>
+			<ol data-r="pasos" class="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+				{inicial.pasos.map((p, i) => (
+					<li class="flex items-start gap-3 px-4 py-3">
+						<span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-navy-100 text-[11px] font-semibold text-navy-700">{i + 1}</span>
+						<div class="min-w-0 flex-1">
+							<p class="text-sm font-medium text-slate-800">{p.concepto}</p>
+							{p.formula && <p class="mt-0.5 break-words text-xs text-slate-500">{p.formula}</p>}
+						</div>
+						<span class="shrink-0 text-sm font-semibold tabular-nums text-navy-900">{p.valor}</span>
+					</li>
+				))}
+			</ol>
+
+			<ul data-r="notas" class="mt-4 space-y-2 empty:hidden">
+				{inicial.notas.map((n) => (
+					<li class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{n}</li>
+				))}
+			</ul>
+
+			<button
+				type="button"
+				data-copiar
+				class="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy-800 px-4 text-sm font-semibold text-white transition hover:bg-navy-700 active:bg-navy-900"
+			>
+				<svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+					<path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h6A1.5 1.5 0 0 1 16 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 7 12.5v-9Z" />
+					<path d="M4 6.5A1.5 1.5 0 0 1 5.5 5H6v7.5A2.5 2.5 0 0 0 8.5 15H13v.5a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 4 15.5v-9Z" />
+				</svg>
+				<span data-copiar-texto>Copiar resultado</span>
+			</button>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { calcular, type ResultadoCalculo, type Valores } from '../lib/calculos';
+
+	interface Config {
+		tipo: string;
+		titulo: string;
+		parametros: Record<string, any>;
+		meta: any;
+		inputs: {
+			id: string;
+			label: string;
+			type: 'number' | 'boolean' | 'select';
+			min?: number;
+			max?: number;
+			etiquetas?: Record<string, string>;
+		}[];
+	}
+
+	function el<K extends keyof HTMLElementTagNameMap>(tag: K, clase: string, texto?: string) {
+		const e = document.createElement(tag);
+		e.className = clase;
+		if (texto !== undefined) e.textContent = texto;
+		return e;
+	}
+
+	function iniciar(raiz: HTMLElement) {
+		const config: Config = JSON.parse(raiz.querySelector('[data-config]')!.textContent!);
+		const form = raiz.querySelector('form')!;
+		const $ = (k: string) => raiz.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+		let ultimo: ResultadoCalculo | null = null;
+
+		function leerValores(): Valores {
+			const v: Valores = {};
+			for (const i of config.inputs) {
+				const campo = form.elements.namedItem(i.id) as HTMLInputElement | HTMLSelectElement;
+				if (i.type === 'boolean') v[i.id] = (campo as HTMLInputElement).checked;
+				else if (i.type === 'select') v[i.id] = campo.value;
+				else {
+					let n = parseFloat(campo.value.replace(',', '.'));
+					if (!Number.isFinite(n)) n = 0;
+					if (i.min !== undefined) n = Math.max(i.min, n);
+					if (i.max !== undefined) n = Math.min(i.max, n);
+					v[i.id] = n;
+				}
+			}
+			return v;
+		}
+
+		function pintar(r: ResultadoCalculo) {
+			$('etiqueta').textContent = r.principal.etiqueta;
+			$('valor').textContent = r.principal.valor;
+
+			const resumen = $('resumen');
+			resumen.replaceChildren(
+				...r.resumen.map((x) => {
+					const d = el('div', '');
+					d.append(el('dt', 'text-xs text-navy-300', x.etiqueta), el('dd', 'font-semibold tabular-nums', x.valor));
+					return d;
+				}),
+			);
+
+			$('pasos').replaceChildren(
+				...r.pasos.map((p, i) => {
+					const li = el('li', 'flex items-start gap-3 px-4 py-3');
+					const n = el('span', 'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-navy-100 text-[11px] font-semibold text-navy-700', String(i + 1));
+					const cuerpo = el('div', 'min-w-0 flex-1');
+					cuerpo.append(el('p', 'text-sm font-medium text-slate-800', p.concepto));
+					if (p.formula) cuerpo.append(el('p', 'mt-0.5 break-words text-xs text-slate-500', p.formula));
+					li.append(n, cuerpo, el('span', 'shrink-0 text-sm font-semibold tabular-nums text-navy-900', p.valor));
+					return li;
+				}),
+			);
+
+			$('notas').replaceChildren(
+				...r.notas.map((t) => el('li', 'rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900', t)),
+			);
+		}
+
+		function recalcular() {
+			ultimo = calcular(config.tipo, leerValores(), config.parametros, config.meta);
+			pintar(ultimo);
+		}
+
+		function textoParaCopiar(): string {
+			const v = leerValores();
+			const r = ultimo!;
+			const lineas = [config.titulo, ''];
+			lineas.push('Datos ingresados:');
+			for (const i of config.inputs) {
+				const val = v[i.id];
+				const mostrado = i.type === 'boolean' ? (val ? 'Sí' : 'No') : i.etiquetas?.[String(val)] ?? String(val);
+				lineas.push(`• ${i.label}: ${mostrado}`);
+			}
+			lineas.push('', `${r.principal.etiqueta}: ${r.principal.valor}`);
+			for (const x of r.resumen) lineas.push(`• ${x.etiqueta}: ${x.valor}`);
+			lineas.push('', 'Desglose:');
+			r.pasos.forEach((p, i) => lineas.push(`${i + 1}. ${p.concepto}${p.formula ? ` (${p.formula})` : ''}: ${p.valor}`));
+			for (const n of r.notas) lineas.push(`Nota: ${n}`);
+			lineas.push('', `Calculado en: ${location.href}`);
+			return lineas.join('\n');
+		}
+
+		const boton = raiz.querySelector<HTMLButtonElement>('[data-copiar]')!;
+		const textoBoton = raiz.querySelector<HTMLElement>('[data-copiar-texto]')!;
+		boton.addEventListener('click', async () => {
+			const texto = textoParaCopiar();
+			try {
+				await navigator.clipboard.writeText(texto);
+			} catch {
+				const ta = document.createElement('textarea');
+				ta.value = texto;
+				ta.style.position = 'fixed';
+				ta.style.opacity = '0';
+				document.body.append(ta);
+				ta.select();
+				document.execCommand('copy');
+				ta.remove();
+			}
+			textoBoton.textContent = '¡Resultado copiado!';
+			setTimeout(() => (textoBoton.textContent = 'Copiar resultado'), 2000);
+		});
+
+		form.addEventListener('input', recalcular);
+		form.addEventListener('change', recalcular);
+		recalcular();
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-calculadora]').forEach(iniciar);
+</script>

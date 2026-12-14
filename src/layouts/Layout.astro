@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import { SITIO } from '../lib/sitio';
+import { paises, urlPais } from '../lib/datos';
+
+interface Props {
+	title: string;
+	description?: string;
+	/** Ruta canónica explícita (p. ej. "/peru/calculadora-cts-peru/"). Si se omite, se usa la ruta actual. */
+	canonicalPath?: string;
+	/** Páginas que no deben indexarse (se excluyen también del sitemap en astro.config.mjs). */
+	noindex?: boolean;
+	jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description = SITIO.descripcion, canonicalPath, noindex = false, jsonLd = [] } = Astro.props;
+
+// URL canónica limpia: dominio de `site`, sin index.html, sin query ni hash y con "/" final.
+let ruta = (canonicalPath ?? Astro.url.pathname).replace(/index\.html$/, '');
+if (!ruta.endsWith('/')) ruta += '/';
+const canonical = new URL(ruta, Astro.site).href;
+
+const enlacesLegales = [
+	{ href: '/privacidad/', texto: 'Política de privacidad' },
+	{ href: '/aviso-legal/', texto: 'Aviso legal' },
+	{ href: '/contacto/', texto: 'Contacto' },
+];
+---
+
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="theme-color" content="#15213b" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		{noindex && <meta name="robots" content="noindex, follow" />}
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:site_name" content={SITIO.nombre} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:locale" content="es_LA" />
+		{jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+	</head>
+	<body class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-800 antialiased">
+		<header class="sticky top-0 z-30 border-b border-navy-800 bg-navy-900/95 text-white backdrop-blur">
+			<div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
+				<a href="/" class="flex items-center gap-2 font-semibold tracking-tight">
+					<span class="grid size-8 place-items-center rounded-lg bg-white text-sm font-bold text-navy-900" aria-hidden="true">=</span>
+					<span>{SITIO.nombre}</span>
+				</a>
+				<nav aria-label="Países" class="hidden items-center gap-1 sm:flex">
+					{paises.map((p) => (
+						<a href={urlPais(p)} class="rounded-md px-3 py-1.5 text-sm text-navy-100 transition hover:bg-navy-800 hover:text-white">
+							{p.meta.bandera} {p.meta.pais}
+						</a>
+					))}
+				</nav>
+			</div>
+		</header>
+
+		<div class="flex-1">
+			<slot />
+		</div>
+
+		<footer class="mt-16 border-t border-slate-200 bg-white">
+			<div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-slate-500 sm:grid-cols-3">
+				<div>
+					<p class="font-semibold text-navy-900">{SITIO.nombre}</p>
+					<p class="mt-2 max-w-sm">{SITIO.descripcion}</p>
+				</div>
+				<div>
+					<p class="font-medium text-slate-700">Países</p>
+					<ul class="mt-2 space-y-1.5">
+						{paises.map((p) => (
+							<li><a href={urlPais(p)} class="hover:text-navy-700">Calculadoras {p.meta.pais} {p.meta.anio_fiscal}</a></li>
+						))}
+					</ul>
+				</div>
+				<nav aria-label="Información legal">
+					<p class="font-medium text-slate-700">Información legal</p>
+					<ul class="mt-2 space-y-1.5">
+						{enlacesLegales.map((e) => (
+							<li><a href={e.href} class="hover:text-navy-700">{e.texto}</a></li>
+						))}
+					</ul>
+				</nav>
+				<div class="flex flex-col gap-2 border-t border-slate-200 pt-6 text-xs sm:col-span-3 sm:flex-row sm:justify-between">
+					<p>
+						Los resultados son orientativos y referenciales; no reemplazan la asesoría de un profesional. Verifica siempre los valores con la entidad oficial de tu país.
+					</p>
+					<p class="shrink-0">© {new Date().getFullYear()} {SITIO.nombre}</p>
+				</div>
+			</div>
+		</footer>
+	</body>
+</html>

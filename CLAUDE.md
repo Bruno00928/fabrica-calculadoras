@@ -1,0 +1,45 @@
+# Fábrica de Calculadoras — Reglas permanentes del proyecto
+
+Stack: Astro + Tailwind CSS (vía `@tailwindcss/vite`), con generación estática (SSG, `output: 'static'` en `astro.config.mjs`).
+
+## 1. Qué es esta plataforma
+
+Esta es una **plataforma web multipaís de calculadoras SEO programáticas en español**.
+
+- Todo el contenido visible (títulos, H1, descripciones, etiquetas, mensajes) se escribe en español.
+- Las páginas se generan de forma programática a partir de los datos: no se crea a mano una página por calculadora.
+- Todas las páginas se prerenderizan a HTML estático en `npm run build`. No se usa SSR ni adaptadores de servidor.
+
+## 2. Un archivo de datos por país o categoría
+
+- Cada país o categoría tiene su propio archivo de datos en `src/data/[pais].json`.
+- El primero es `src/data/peru.json`. Los países nuevos siguen la misma estructura (por ejemplo, `src/data/mexico.json`, `src/data/colombia.json`).
+- Estructura base de cada JSON:
+  - `meta`: país, moneda, símbolo de moneda, año fiscal y versión.
+  - `parametros_globales`: todos los valores legales, tributarios y numéricos del país (UIT, RMV, tasas, tramos, topes, etc.).
+  - `calculadoras`: lista de calculadoras con `slug`, `categoria`, `titulo`, `h1`, `meta_description`, `tipo_calculo`, `inputs`, etc.
+- Los datos son la fuente de verdad: para actualizar un valor legal o añadir una calculadora se edita el JSON, no los componentes.
+
+## 3. Las fórmulas leen siempre de `parametros_globales`
+
+- Todas las fórmulas matemáticas deben leer sus valores desde el bloque `parametros_globales` del JSON del país correspondiente.
+- **Prohibido escribir constantes fijas dentro de los componentes** o de la lógica de cálculo: nada de `0.18`, `5500`, `1130`, `0.13`, tramos de impuestos o topes escritos a mano.
+- Las funciones de cálculo reciben los parámetros como argumento (por ejemplo, `calcularCTS(inputs, parametros_globales)`) en lugar de importarlos o fijarlos dentro del componente.
+- Si una fórmula necesita un valor que todavía no existe, se añade primero a `parametros_globales` en el JSON y luego se lee desde ahí.
+- Lo único que puede ir fijo en el código son constantes matemáticas universales que no dependen del país ni del año (por ejemplo, 12 meses en un año o 100 para convertir porcentajes).
+
+## Arquitectura
+
+- `src/lib/datos.ts`: carga automáticamente todos los `src/data/*.json` (el slug del país es el nombre del archivo).
+- `src/lib/calculos.ts`: una función por `tipo_calculo`. Cada una recibe `(valores, parametros_globales, meta)` y devuelve `{ principal, resumen, pasos, notas }`. Se usa en el servidor (resultado inicial) y en el navegador.
+- `src/components/CalculadoraInteractiva.astro`: renderiza los `inputs` (number, boolean, select) y recalcula con cada cambio.
+- Rutas: `/` (portada con buscador y filtros), `/[pais]/` y `/[pais]/[slug]/`.
+- Las etiquetas visibles de las opciones de los `select` van en `etiquetas_opciones` del JSON del país.
+- Para añadir un `tipo_calculo` nuevo: primero sus parámetros en `parametros_globales`, luego su función en `calculos.ts`.
+
+## SEO técnico
+
+- `site` en `astro.config.mjs` define el dominio de las URL canónicas, del sitemap (`@astrojs/sitemap`) y de `robots.txt` (`src/pages/robots.txt.ts`).
+- `trailingSlash: 'always'`: todos los enlaces internos deben terminar en `/`.
+- `Layout.astro` genera el `<link rel="canonical">`. Las páginas de calculadora le pasan `canonicalPath` explícito.
+- Marca, titular, correo de soporte y fecha de los textos legales: `src/lib/sitio.ts`.

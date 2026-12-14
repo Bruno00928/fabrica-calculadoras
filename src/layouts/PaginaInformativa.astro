@@ -1,0 +1,30 @@
+---
+import Layout from './Layout.astro';
+import { SITIO, fechaLarga } from '../lib/sitio';
+
+interface Props {
+	title: string;
+	description: string;
+	h1: string;
+	intro?: string;
+	mostrarFecha?: boolean;
+}
+
+const { title, description, h1, intro, mostrarFecha = true } = Astro.props;
+---
+
+<Layout title={title} description={description}>
+	<section class="bg-navy-900 text-white">
+		<div class="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+			<nav aria-label="Ruta" class="text-sm text-navy-300">
+				<a href="/" class="hover:text-white">Inicio</a> <span aria-hidden="true">/</span> <span class="text-navy-100">{h1}</span>
+			</nav>
+			<h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{h1}</h1>
+			{intro && <p class="mt-3 max-w-2xl text-navy-100">{intro}</p>}
+			{mostrarFecha && <p class="mt-4 text-sm text-navy-300">Última actualización: {fechaLarga(SITIO.legalActualizado)}</p>}
+		</div>
+	</section>
+	<main class="mx-auto max-w-3xl px-4 py-10">
+		<slot />
+	</main>
+</Layout>

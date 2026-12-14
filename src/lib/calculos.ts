@@ -1,0 +1,682 @@
+/**
+ * Motor de cálculo de la plataforma.
+ *
+ * REGLA (CLAUDE.md): ningún valor legal, tributario o porcentual se escribe aquí.
+ * Todo se lee del bloque `parametros_globales` del JSON del país (argumento `p`).
+ * Solo se usan constantes matemáticas universales (12 meses por año, 100 para porcentajes).
+ */
+import type { MetaPais, ParametrosGlobales } from './tipos';
+
+export type Valores = Record<string, number | boolean | string>;
+
+export interface Paso {
+	concepto: string;
+	formula?: string;
+	valor: string;
+}
+
+export interface ResultadoCalculo {
+	principal: { etiqueta: string; valor: string };
+	resumen: { etiqueta: string; valor: string }[];
+	pasos: Paso[];
+	notas: string[];
+}
+
+const MESES_ANIO = 12;
+
+interface Ctx {
+	p: ParametrosGlobales;
+	meta: MetaPais;
+	m: (n: number) => string; // moneda
+	n: (n: number, dec?: number) => string; // número
+	pct: (tasa: number) => string; // porcentaje
+	uit: number;
+}
+
+function crearCtx(p: ParametrosGlobales, meta: MetaPais): Ctx {
+	const locale = meta.locale ?? 'es';
+	const num = (v: number, dec = 2) =>
+		new Intl.NumberFormat(locale, { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(
+			Number.isFinite(v) ? v : 0,
+		);
+	return {
+		p,
+		meta,
+		n: num,
+		m: (v) => `${meta.simbolo_moneda} ${num(v)}`,
+		pct: (t) =>
+			`${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(t * 100)}%`,
+		uit: Number(p[`uit_${meta.anio_fiscal}`] ?? p.uit ?? 0),
+	};
+}
+
+const num = (v: Valores[string]) => {
+	const x = typeof v === 'number' ? v : parseFloat(String(v));
+	return Number.isFinite(x) ? x : 0;
+};
+const bool = (v: Valores[string]) => v === true || v === 'true';
+
+/** Remuneración computable base: sueldo + asignación familiar (si corresponde). */
+function remuneracion(c: Ctx, v: Valores, pasos: Paso[]) {
+	const sueldo = num(v.sueldo_bruto);
+	const af = bool(v.asignacion_familiar) ? Number(c.p.asignacion_familiar_monto) : 0;
+	pasos.push({ concepto: 'Sueldo bruto', valor: c.m(sueldo) });
+	if (af > 0) {
+		pasos.push({
+			concepto: 'Asignación familiar',
+			formula: `${c.pct(c.p.asignacion_familiar_porcentaje)} de la RMV (${c.m(c.p[`rmv_${c.meta.anio_fiscal}`] ?? 0)})`,
+			valor: c.m(af),
+		});
+	}
+	return { sueldo, af, rc: sueldo + af };
+}
+
+/** Impuesto por tramos acumulativos expresados en UIT. */
+function impuestoProgresivo(
+	c: Ctx,
+	base: number,
+	tramos: { hasta_uit: number | null; tasa: number }[],
+	pasos: Paso[],
+) {
+	let restante = base;
+	let desde = 0;
+	let total = 0;
+	for (const t of tramos) {
+		if (restante <= 0) break;
+		const tope = t.hasta_uit === null ? Infinity : t.hasta_uit * c.uit;
+		const ancho = tope - desde;
+		const gravado = Math.min(restante, ancho);
+		const imp = gravado * t.tasa;
+		total += imp;
+		const rango = t.hasta_uit === null ? `más de ${desde / c.uit} UIT` : `hasta ${t.hasta_uit} UIT`;
+		pasos.push({
+			concepto: `Tramo ${rango} al ${c.pct(t.tasa)}`,
+			formula: `${c.m(gravado)} × ${c.pct(t.tasa)}`,
+			valor: c.m(imp),
+		});
+		restante -= gravado;
+		desde = tope;
+	}
+	return total;
+}
+
+function regimen(c: Ctx, id: Valores[string]) {
+	const r = c.p.regimenes_laborales?.[String(id)] ?? c.p.regimenes_laborales?.general;
+	return r as {
+		factor_cts: number;
+		factor_gratificacion: number;
+		factor_vacaciones: number;
+		aplica_essalud: boolean;
+		sis_aporte_mensual_empleador: number;
+	};
+}
+
+function tasaAfpPromedio(c: Ctx) {
+	return c.p.afp_aporte_obligatorio + c.p.afp_prima_seguro_aprox + c.p.afp_comision_flujo_promedio;
+}
+
+type FnCalculo = (c: Ctx, v: Valores) => ResultadoCalculo;
+
+const calculos: Record<string, FnCalculo> = {
+	cts(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const { rc: base } = remuneracion(c, v, pasos);
+		const grati = num(v.ultima_gratificacion);
+		const sexto = grati / c.p.cts_divisor_gratificacion;
+		pasos.push({
+			concepto: `1/${c.p.cts_divisor_gratificacion} de la última gratificación`,
+			formula: `${c.m(grati)} ÷ ${c.p.cts_divisor_gratificacion}`,
+			valor: c.m(sexto),
+		});
+		const rc = base + sexto;
+		pasos.push({ concepto: 'Remuneración computable (RC)', valor: c.m(rc) });
+		const meses = num(v.meses_computables);
+		const dias = num(v.dias_computables);
+		const porMeses = (rc / MESES_ANIO) * meses;
+		const porDias = (rc / c.p.dias_anio_comercial) * dias;
+		pasos.push({ concepto: 'CTS por meses', formula: `${c.m(rc)} ÷ ${MESES_ANIO} × ${meses}`, valor: c.m(porMeses) });
+		pasos.push({ concepto: 'CTS por días', formula: `${c.m(rc)} ÷ ${c.p.dias_anio_comercial} × ${dias}`, valor: c.m(porDias) });
+		let total = porMeses + porDias;
+		const r = regimen(c, v.regimen);
+		if (r.factor_cts !== 1) {
+			pasos.push({ concepto: 'Ajuste por régimen laboral', formula: `${c.m(total)} × ${c.pct(r.factor_cts)}`, valor: c.m(total * r.factor_cts) });
+			total *= r.factor_cts;
+		}
+		if (meses < 1) {
+			notas.push('Para tener derecho a la CTS debes haber laborado al menos un mes completo en el semestre.');
+			total = 0;
+		}
+		return {
+			principal: { etiqueta: 'CTS a depositar', valor: c.m(total) },
+			resumen: [{ etiqueta: 'Remuneración computable', valor: c.m(rc) }],
+			pasos,
+			notas,
+		};
+	},
+
+	gratificacion(c, v) {
+		const pasos: Paso[] = [];
+		const { rc } = remuneracion(c, v, pasos);
+		const meses = num(v.meses_completos);
+		const r = regimen(c, v.regimen);
+		let base = (rc / c.p.gratificacion_meses_semestre) * meses;
+		pasos.push({
+			concepto: 'Gratificación base',
+			formula: `${c.m(rc)} ÷ ${c.p.gratificacion_meses_semestre} × ${meses}`,
+			valor: c.m(base),
+		});
+		if (r.factor_gratificacion !== 1) {
+			pasos.push({ concepto: 'Ajuste por régimen laboral', formula: `${c.m(base)} × ${c.pct(r.factor_gratificacion)}`, valor: c.m(base * r.factor_gratificacion) });
+			base *= r.factor_gratificacion;
+		}
+		const tasa = v.seguro_salud === 'eps_6_75' ? c.p.eps_bono_tasa : c.p.essalud_tasa;
+		const bono = base * tasa;
+		pasos.push({ concepto: `Bonificación extraordinaria (${c.pct(tasa)})`, formula: `${c.m(base)} × ${c.pct(tasa)}`, valor: c.m(bono) });
+		const total = base + bono;
+		return {
+			principal: { etiqueta: 'Total a recibir', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Gratificación', valor: c.m(base) },
+				{ etiqueta: 'Bono extraordinario', valor: c.m(bono) },
+			],
+			pasos,
+			notas: ['La gratificación y el bono extraordinario no tienen descuento de AFP ni ONP.'],
+		};
+	},
+
+	liquidacion(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const { rc } = remuneracion(c, v, pasos);
+		const mCts = num(v.meses_cts_trunca);
+		const mGrati = num(v.meses_grati_trunca);
+		const mVac = num(v.meses_vacaciones_truncas);
+		const cts = (rc / MESES_ANIO) * mCts;
+		pasos.push({ concepto: 'CTS trunca', formula: `${c.m(rc)} ÷ ${MESES_ANIO} × ${mCts}`, valor: c.m(cts) });
+		const grati = (rc / c.p.gratificacion_meses_semestre) * mGrati;
+		pasos.push({ concepto: 'Gratificación trunca', formula: `${c.m(rc)} ÷ ${c.p.gratificacion_meses_semestre} × ${mGrati}`, valor: c.m(grati) });
+		const bono = grati * c.p.essalud_tasa;
+		pasos.push({ concepto: `Bono extraordinario (${c.pct(c.p.essalud_tasa)})`, formula: `${c.m(grati)} × ${c.pct(c.p.essalud_tasa)}`, valor: c.m(bono) });
+		const vac = (rc / MESES_ANIO) * mVac;
+		pasos.push({ concepto: 'Vacaciones truncas (bruto)', formula: `${c.m(rc)} ÷ ${MESES_ANIO} × ${mVac}`, valor: c.m(vac) });
+		const tasa = v.sistema_pension === 'onp' ? c.p.onp_tasa : tasaAfpPromedio(c);
+		const desc = vac * tasa;
+		pasos.push({
+			concepto: `Descuento ${v.sistema_pension === 'onp' ? 'ONP' : 'AFP'} sobre vacaciones (${c.pct(tasa)})`,
+			formula: `${c.m(vac)} × ${c.pct(tasa)}`,
+			valor: `− ${c.m(desc)}`,
+		});
+		let indem = 0;
+		if (v.motivo_cese === 'despido_arbitrario') {
+			const anios = num(v.anios_servicio);
+			const calculada = rc * c.p.indemnizacion_despido_sueldos_por_anio * anios;
+			const tope = rc * c.p.indemnizacion_despido_tope_sueldos;
+			indem = Math.min(calculada, tope);
+			pasos.push({
+				concepto: 'Indemnización por despido arbitrario',
+				formula: `${c.m(rc)} × ${c.p.indemnizacion_despido_sueldos_por_anio} × ${anios} años (tope ${c.p.indemnizacion_despido_tope_sueldos} sueldos)`,
+				valor: c.m(indem),
+			});
+			if (calculada > tope) notas.push(`La indemnización se limitó al tope de ${c.p.indemnizacion_despido_tope_sueldos} remuneraciones.`);
+		} else {
+			notas.push('Por renuncia o fin de contrato no corresponde indemnización por despido arbitrario.');
+		}
+		const total = cts + grati + bono + vac - desc + indem;
+		notas.push('El empleador debe pagar la liquidación dentro de las 48 horas siguientes al cese.');
+		return {
+			principal: { etiqueta: 'Liquidación total estimada', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'CTS trunca', valor: c.m(cts) },
+				{ etiqueta: 'Gratificación + bono', valor: c.m(grati + bono) },
+				{ etiqueta: 'Vacaciones netas', valor: c.m(vac - desc) },
+				...(indem > 0 ? [{ etiqueta: 'Indemnización', valor: c.m(indem) }] : []),
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	quinta_categoria(c, v) {
+		const pasos: Paso[] = [];
+		const sueldo = num(v.sueldo_bruto);
+		const gratis = num(v.gratificaciones_anuales);
+		const otros = num(v.otros_ingresos_anuales);
+		const renta = sueldo * (MESES_ANIO + gratis) + otros;
+		pasos.push({
+			concepto: 'Renta bruta anual',
+			formula: `${c.m(sueldo)} × (${MESES_ANIO} + ${gratis}) + ${c.m(otros)}`,
+			valor: c.m(renta),
+		});
+		const ded = c.p.deduccion_fija_uit_trabajo * c.uit;
+		pasos.push({ concepto: `Deducción de ${c.p.deduccion_fija_uit_trabajo} UIT`, formula: `${c.p.deduccion_fija_uit_trabajo} × ${c.m(c.uit)}`, valor: `− ${c.m(ded)}` });
+		const neta = Math.max(0, renta - ded);
+		pasos.push({ concepto: 'Renta neta imponible', valor: c.m(neta) });
+		const imp = impuestoProgresivo(c, neta, c.p.tramos_impuesto_renta_trabajo, pasos);
+		const mensual = imp / MESES_ANIO;
+		pasos.push({ concepto: 'Retención mensual', formula: `${c.m(imp)} ÷ ${MESES_ANIO}`, valor: c.m(mensual) });
+		return {
+			principal: { etiqueta: 'Retención mensual de 5ta', valor: c.m(mensual) },
+			resumen: [
+				{ etiqueta: 'Impuesto anual', valor: c.m(imp) },
+				{ etiqueta: 'Renta neta imponible', valor: c.m(neta) },
+			],
+			pasos,
+			notas: [
+				`Además de las ${c.p.deduccion_fija_uit_trabajo} UIT puedes deducir hasta ${c.p.deduccion_adicional_max_uit_trabajo} UIT adicionales por gastos sustentados (no incluidos en este cálculo).`,
+			],
+		};
+	},
+
+	recibo_honorarios(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const monto = num(v.monto);
+		const susp = bool(v.suspension_cuarta);
+		const limite = c.p.limite_emision_rxh_sin_retencion;
+		const tasa = c.p.retencion_cuarta_categoria_tasa;
+		let bruto: number;
+		let neto: number;
+		if (v.modo === 'neto_a_bruto') {
+			neto = monto;
+			pasos.push({ concepto: 'Monto neto que deseas cobrar', valor: c.m(neto) });
+			if (susp || neto <= limite) {
+				bruto = neto;
+				pasos.push({ concepto: 'Monto bruto a emitir', formula: 'No aplica retención: bruto = neto', valor: c.m(bruto) });
+			} else {
+				bruto = neto / (1 - tasa);
+				pasos.push({ concepto: 'Monto bruto a emitir', formula: `${c.m(neto)} ÷ (1 − ${c.pct(tasa)})`, valor: c.m(bruto) });
+			}
+		} else {
+			bruto = monto;
+			const aplica = !susp && bruto > limite;
+			neto = aplica ? bruto * (1 - tasa) : bruto;
+			pasos.push({ concepto: 'Monto bruto del recibo', valor: c.m(bruto) });
+		}
+		const ret = bruto - neto;
+		pasos.push({
+			concepto: `Retención de 4ta categoría (${c.pct(tasa)})`,
+			formula: ret > 0 ? `${c.m(bruto)} × ${c.pct(tasa)}` : susp ? 'Con suspensión de retenciones' : `Recibo no supera ${c.m(limite)}`,
+			valor: `− ${c.m(ret)}`,
+		});
+		pasos.push({ concepto: 'Monto neto a cobrar', valor: c.m(neto) });
+		if (ret === 0) notas.push(susp ? 'Con constancia de suspensión vigente no te retienen el impuesto.' : `Los recibos de hasta ${c.m(limite)} no tienen retención.`);
+		return {
+			principal: v.modo === 'neto_a_bruto'
+				? { etiqueta: 'Debes emitir el recibo por', valor: c.m(bruto) }
+				: { etiqueta: 'Monto neto a cobrar', valor: c.m(neto) },
+			resumen: [
+				{ etiqueta: 'Bruto', valor: c.m(bruto) },
+				{ etiqueta: 'Retención', valor: c.m(ret) },
+				{ etiqueta: 'Neto', valor: c.m(neto) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	sueldo_neto(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const { rc } = remuneracion(c, v, pasos);
+		pasos.push({ concepto: 'Remuneración bruta total', valor: c.m(rc) });
+		let pension = 0;
+		const sistema = String(v.sistema_pension);
+		if (sistema.startsWith('onp')) {
+			pension = rc * c.p.onp_tasa;
+			pasos.push({ concepto: `ONP (${c.pct(c.p.onp_tasa)})`, formula: `${c.m(rc)} × ${c.pct(c.p.onp_tasa)}`, valor: `− ${c.m(pension)}` });
+		} else {
+			const afp = c.p.afp_comisiones?.[sistema];
+			const comision = v.tipo_comision_afp === 'flujo' ? afp.comision_flujo : afp.comision_mixta_flujo;
+			const aporte = rc * c.p.afp_aporte_obligatorio;
+			const prima = rc * c.p.afp_prima_seguro_aprox;
+			const com = rc * comision;
+			pasos.push({ concepto: `${afp.nombre}: aporte obligatorio (${c.pct(c.p.afp_aporte_obligatorio)})`, formula: `${c.m(rc)} × ${c.pct(c.p.afp_aporte_obligatorio)}`, valor: `− ${c.m(aporte)}` });
+			pasos.push({ concepto: `Prima de seguro (${c.pct(c.p.afp_prima_seguro_aprox)})`, formula: `${c.m(rc)} × ${c.pct(c.p.afp_prima_seguro_aprox)}`, valor: `− ${c.m(prima)}` });
+			pasos.push({ concepto: `Comisión ${v.tipo_comision_afp === 'flujo' ? 'sobre el flujo' : 'mixta (parte sobre sueldo)'} (${c.pct(comision)})`, formula: `${c.m(rc)} × ${c.pct(comision)}`, valor: `− ${c.m(com)}` });
+			pension = aporte + prima + com;
+			if (v.tipo_comision_afp !== 'flujo') notas.push('En la comisión mixta la AFP cobra además un porcentaje anual sobre tu fondo acumulado, que no se descuenta del sueldo.');
+		}
+		const sueldosAnio = MESES_ANIO + c.p.gratificaciones_por_anio;
+		const renta = rc * sueldosAnio;
+		const neta = Math.max(0, renta - c.p.deduccion_fija_uit_trabajo * c.uit);
+		const pasosImp: Paso[] = [];
+		const impAnual = impuestoProgresivo(c, neta, c.p.tramos_impuesto_renta_trabajo, pasosImp);
+		const quinta = impAnual / MESES_ANIO;
+		pasos.push({
+			concepto: 'Retención de 5ta categoría',
+			formula: `Renta anual ${c.m(renta)} (${sueldosAnio} sueldos) − ${c.p.deduccion_fija_uit_trabajo} UIT = ${c.m(neta)} → impuesto ${c.m(impAnual)} ÷ ${MESES_ANIO}`,
+			valor: `− ${c.m(quinta)}`,
+		});
+		const neto = rc - pension - quinta;
+		pasos.push({ concepto: 'Sueldo neto mensual', valor: c.m(neto) });
+		return {
+			principal: { etiqueta: 'Sueldo neto mensual', valor: c.m(neto) },
+			resumen: [
+				{ etiqueta: 'Descuento pensión', valor: c.m(pension) },
+				{ etiqueta: 'Impuesto 5ta', valor: c.m(quinta) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	horas_extras(c, v) {
+		const pasos: Paso[] = [];
+		const sueldo = num(v.sueldo_bruto);
+		let hora = sueldo / c.p.dias_mes_remuneracion / c.p.horas_jornada_diaria;
+		pasos.push({
+			concepto: 'Valor hora ordinaria',
+			formula: `${c.m(sueldo)} ÷ ${c.p.dias_mes_remuneracion} ÷ ${c.p.horas_jornada_diaria}`,
+			valor: c.m(hora),
+		});
+		if (bool(v.horario_nocturno)) {
+			const r = c.p.trabajo_nocturno_recargo;
+			pasos.push({ concepto: `Recargo nocturno (${c.pct(r)})`, formula: `${c.m(hora)} × (1 + ${c.pct(r)})`, valor: c.m(hora * (1 + r)) });
+			hora *= 1 + r;
+		}
+		const r25 = c.p.recargo_horas_extras_2_primeras;
+		const r35 = c.p.recargo_horas_extras_siguientes;
+		const h25 = num(v.horas_25);
+		const h35 = num(v.horas_35);
+		const v25 = hora * (1 + r25);
+		const v35 = hora * (1 + r35);
+		pasos.push({ concepto: `Horas al ${c.pct(r25)}`, formula: `${h25} h × ${c.m(v25)}`, valor: c.m(h25 * v25) });
+		pasos.push({ concepto: `Horas al ${c.pct(r35)}`, formula: `${h35} h × ${c.m(v35)}`, valor: c.m(h35 * v35) });
+		const total = h25 * v25 + h35 * v35;
+		return {
+			principal: { etiqueta: 'Pago por horas extras', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: `Hora extra ${c.pct(r25)}`, valor: c.m(v25) },
+				{ etiqueta: `Hora extra ${c.pct(r35)}`, valor: c.m(v35) },
+			],
+			pasos,
+			notas: [],
+		};
+	},
+
+	vacaciones(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const { rc } = remuneracion(c, v, pasos);
+		const meses = num(v.meses_trabajados);
+		const dias = num(v.dias_trabajados);
+		const porMeses = (rc / MESES_ANIO) * meses;
+		const porDias = (rc / c.p.dias_anio_comercial) * dias;
+		pasos.push({ concepto: 'Vacaciones truncas por meses', formula: `${c.m(rc)} ÷ ${MESES_ANIO} × ${meses}`, valor: c.m(porMeses) });
+		pasos.push({ concepto: 'Vacaciones truncas por días', formula: `${c.m(rc)} ÷ ${c.p.dias_anio_comercial} × ${dias}`, valor: c.m(porDias) });
+		const truncas = porMeses + porDias;
+		const periodos = num(v.periodos_vencidos);
+		const remVencidas = rc * periodos * c.p.vacaciones_vencidas_remuneraciones_por_periodo;
+		const indem = rc * periodos * c.p.vacaciones_vencidas_indemnizacion_por_periodo;
+		if (periodos > 0) {
+			pasos.push({ concepto: 'Remuneración vacacional vencida', formula: `${c.m(rc)} × ${periodos} periodo(s)`, valor: c.m(remVencidas) });
+			pasos.push({ concepto: 'Indemnización vacacional (no afecta a pensión)', formula: `${c.m(rc)} × ${periodos} periodo(s)`, valor: c.m(indem) });
+			notas.push('La triple remuneración vacacional incluye además el sueldo ya pagado por el trabajo realizado.');
+		}
+		const afecto = truncas + remVencidas;
+		const esOnp = String(v.sistema_pension).startsWith('onp');
+		const tasa = esOnp ? c.p.onp_tasa : tasaAfpPromedio(c);
+		const desc = afecto * tasa;
+		pasos.push({ concepto: `Descuento ${esOnp ? 'ONP' : 'AFP'} (${c.pct(tasa)})`, formula: `${c.m(afecto)} × ${c.pct(tasa)}`, valor: `− ${c.m(desc)}` });
+		const neto = afecto - desc + indem;
+		pasos.push({ concepto: 'Neto a recibir', valor: c.m(neto) });
+		return {
+			principal: { etiqueta: 'Neto a recibir', valor: c.m(neto) },
+			resumen: [
+				{ etiqueta: 'Bruto afecto', valor: c.m(afecto) },
+				{ etiqueta: 'Descuento pensión', valor: c.m(desc) },
+				...(indem > 0 ? [{ etiqueta: 'Indemnización', valor: c.m(indem) }] : []),
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	igv(c, v) {
+		const pasos: Paso[] = [];
+		const monto = num(v.monto);
+		const tasa = v.tasa_igv === 'tasa_reducida_mype' ? c.p.igv_tasa_reducida_mype : c.p.igv_tasa;
+		let base: number;
+		let igv: number;
+		let total: number;
+		if (v.operacion === 'sumar_igv') {
+			base = monto;
+			igv = base * tasa;
+			total = base + igv;
+			pasos.push({ concepto: 'Valor de venta (base imponible)', valor: c.m(base) });
+			pasos.push({ concepto: `IGV (${c.pct(tasa)})`, formula: `${c.m(base)} × ${c.pct(tasa)}`, valor: c.m(igv) });
+			pasos.push({ concepto: 'Precio de venta con IGV', formula: `${c.m(base)} + ${c.m(igv)}`, valor: c.m(total) });
+		} else {
+			total = monto;
+			base = total / (1 + tasa);
+			igv = total - base;
+			pasos.push({ concepto: 'Precio de venta con IGV', valor: c.m(total) });
+			pasos.push({ concepto: 'Base imponible', formula: `${c.m(total)} ÷ (1 + ${c.pct(tasa)})`, valor: c.m(base) });
+			pasos.push({ concepto: `IGV (${c.pct(tasa)})`, formula: `${c.m(total)} − ${c.m(base)}`, valor: c.m(igv) });
+		}
+		return {
+			principal:
+				v.operacion === 'sumar_igv'
+					? { etiqueta: 'Precio con IGV', valor: c.m(total) }
+					: { etiqueta: 'IGV incluido', valor: c.m(igv) },
+			resumen: [
+				{ etiqueta: 'Base imponible', valor: c.m(base) },
+				{ etiqueta: `IGV ${c.pct(tasa)}`, valor: c.m(igv) },
+				{ etiqueta: 'Total', valor: c.m(total) },
+			],
+			pasos,
+			notas: [],
+		};
+	},
+
+	nuevo_rus(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const ingresos = num(v.ingresos_mes);
+		const compras = num(v.compras_mes);
+		const mayor = Math.max(ingresos, compras);
+		pasos.push({ concepto: 'Ingresos brutos del mes', valor: c.m(ingresos) });
+		pasos.push({ concepto: 'Compras del mes', valor: c.m(compras) });
+		pasos.push({ concepto: 'Monto que define la categoría (el mayor)', valor: c.m(mayor) });
+		const cats = [...c.p.nuevo_rus_categorias].sort((a: any, b: any) => a.tope_ingresos_compras - b.tope_ingresos_compras);
+		const cat = cats.find((k: any) => mayor <= k.tope_ingresos_compras);
+		for (const k of cats) {
+			pasos.push({ concepto: `Categoría ${k.categoria}: hasta ${c.m(k.tope_ingresos_compras)}`, formula: `Cuota mensual`, valor: c.m(k.cuota_mensual) });
+		}
+		if (!cat) {
+			const tope = cats[cats.length - 1].tope_ingresos_compras;
+			notas.push(`Tus ingresos o compras superan ${c.m(tope)}: no puedes permanecer en el Nuevo RUS. Evalúa el RER o el Régimen MYPE Tributario.`);
+			return {
+				principal: { etiqueta: 'Resultado', valor: 'Excede el Nuevo RUS' },
+				resumen: [],
+				pasos,
+				notas,
+			};
+		}
+		return {
+			principal: { etiqueta: `Categoría ${cat.categoria} — cuota mensual`, valor: c.m(cat.cuota_mensual) },
+			resumen: [{ etiqueta: 'Categoría', valor: String(cat.categoria) }],
+			pasos,
+			notas,
+		};
+	},
+
+	rmt(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const ingresos = num(v.ingresos_anuales);
+		const utilidad = num(v.utilidad_anual);
+		const pc = c.p.rmt_pago_a_cuenta;
+		const limitePc = pc.limite_ingresos_uit * c.uit;
+		const tasaPc = ingresos <= limitePc ? pc.tasa_hasta_limite : pc.tasa_sobre_limite;
+		const pagoMensual = (ingresos / MESES_ANIO) * tasaPc;
+		pasos.push({
+			concepto: `Tasa de pago a cuenta (${ingresos <= limitePc ? 'hasta' : 'más de'} ${pc.limite_ingresos_uit} UIT = ${c.m(limitePc)})`,
+			valor: c.pct(tasaPc),
+		});
+		pasos.push({ concepto: 'Pago a cuenta mensual', formula: `${c.m(ingresos)} ÷ ${MESES_ANIO} × ${c.pct(tasaPc)}`, valor: c.m(pagoMensual) });
+		pasos.push({ concepto: 'Utilidad neta tributaria', valor: c.m(utilidad) });
+		const imp = impuestoProgresivo(c, utilidad, c.p.regimen_mype_tributario_tramos_anuales, pasos);
+		const pagosAnuales = pagoMensual * MESES_ANIO;
+		const saldo = imp - pagosAnuales;
+		pasos.push({ concepto: 'Impuesto a la Renta anual', valor: c.m(imp) });
+		pasos.push({
+			concepto: saldo >= 0 ? 'Saldo a regularizar en la declaración anual' : 'Saldo a favor',
+			formula: `${c.m(imp)} − ${c.m(pagosAnuales)} (pagos a cuenta)`,
+			valor: c.m(Math.abs(saldo)),
+		});
+		const limiteRegimen = c.p.rmt_limite_ingresos_anuales_uit * c.uit;
+		if (ingresos > limiteRegimen) {
+			notas.push(`Tus ingresos superan ${c.p.rmt_limite_ingresos_anuales_uit} UIT (${c.m(limiteRegimen)}): no puedes permanecer en el Régimen MYPE Tributario.`);
+		}
+		return {
+			principal: { etiqueta: 'Impuesto a la Renta anual', valor: c.m(imp) },
+			resumen: [
+				{ etiqueta: 'Pago a cuenta mensual', valor: c.m(pagoMensual) },
+				{ etiqueta: saldo >= 0 ? 'Saldo a regularizar' : 'Saldo a favor', valor: c.m(Math.abs(saldo)) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	multa_electoral(c, v) {
+		const pasos: Paso[] = [];
+		const tasas = c.p.multa_electoral_porcentaje_uit;
+		const clasif = String(v.clasificacion_distrito);
+		const tasaVoto = tasas[clasif] ?? 0;
+		const multaVoto = bool(v.no_voto) ? c.uit * tasaVoto : 0;
+		const multaMesa = bool(v.miembro_mesa_omiso) ? c.uit * tasas.miembro_mesa_omiso : 0;
+		pasos.push({ concepto: 'Valor de la UIT', valor: c.m(c.uit) });
+		pasos.push({
+			concepto: 'Multa por no votar',
+			formula: bool(v.no_voto) ? `${c.pct(tasaVoto)} × ${c.m(c.uit)}` : 'Sí votaste',
+			valor: c.m(multaVoto),
+		});
+		pasos.push({
+			concepto: 'Multa por no asistir como miembro de mesa',
+			formula: bool(v.miembro_mesa_omiso) ? `${c.pct(tasas.miembro_mesa_omiso)} × ${c.m(c.uit)}` : 'No aplica',
+			valor: c.m(multaMesa),
+		});
+		return {
+			principal: { etiqueta: 'Multa total', valor: c.m(multaVoto + multaMesa) },
+			resumen: [
+				{ etiqueta: 'Por no votar', valor: c.m(multaVoto) },
+				{ etiqueta: 'Miembro de mesa', valor: c.m(multaMesa) },
+			],
+			pasos,
+			notas: [],
+		};
+	},
+
+	uit_soles(c, v) {
+		const cantidad = num(v.cantidad);
+		const pasos: Paso[] = [{ concepto: `Valor de la UIT ${c.meta.anio_fiscal}`, valor: c.m(c.uit) }];
+		if (v.direccion === 'soles_a_uit') {
+			const uits = c.uit ? cantidad / c.uit : 0;
+			pasos.push({ concepto: 'Equivalente en UIT', formula: `${c.m(cantidad)} ÷ ${c.m(c.uit)}`, valor: `${c.n(uits, 4)} UIT` });
+			return { principal: { etiqueta: 'Equivalente', valor: `${c.n(uits, 4)} UIT` }, resumen: [], pasos, notas: [] };
+		}
+		const soles = cantidad * c.uit;
+		pasos.push({ concepto: 'Equivalente en soles', formula: `${c.n(cantidad, 2)} × ${c.m(c.uit)}`, valor: c.m(soles) });
+		return { principal: { etiqueta: 'Equivalente', valor: c.m(soles) }, resumen: [], pasos, notas: [] };
+	},
+
+	costo_empleador(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const { rc, sueldo } = remuneracion(c, v, pasos);
+		const r = regimen(c, v.regimen_empresa);
+		const essalud = r.aplica_essalud ? rc * c.p.essalud_tasa : 0;
+		if (r.aplica_essalud) {
+			pasos.push({ concepto: `EsSalud (${c.pct(c.p.essalud_tasa)})`, formula: `${c.m(rc)} × ${c.pct(c.p.essalud_tasa)}`, valor: c.m(essalud) });
+		}
+		const sis = r.sis_aporte_mensual_empleador;
+		if (sis > 0) {
+			pasos.push({ concepto: 'Aporte SIS del empleador', valor: c.m(sis) });
+			notas.push('En microempresa el trabajador se afilia al SIS semicontributivo; el aporte del empleador es aproximado.');
+		}
+		const gratiAnual = rc * c.p.gratificaciones_por_anio * r.factor_gratificacion;
+		const gratiMes = (gratiAnual / MESES_ANIO) * (1 + c.p.essalud_tasa);
+		const ctsMes = ((rc + (rc * r.factor_gratificacion) / c.p.cts_divisor_gratificacion) / MESES_ANIO) * r.factor_cts;
+		const vacMes = (rc / MESES_ANIO) * r.factor_vacaciones;
+		pasos.push({
+			concepto: 'Provisión mensual de CTS',
+			formula: `(${c.m(rc)} + 1/${c.p.cts_divisor_gratificacion} gratificación) ÷ ${MESES_ANIO} × ${c.pct(r.factor_cts)}`,
+			valor: c.m(ctsMes),
+		});
+		pasos.push({
+			concepto: 'Provisión mensual de gratificaciones + bono',
+			formula: `${c.m(rc)} × ${c.p.gratificaciones_por_anio} × ${c.pct(r.factor_gratificacion)} ÷ ${MESES_ANIO} × (1 + ${c.pct(c.p.essalud_tasa)})`,
+			valor: c.m(gratiMes),
+		});
+		pasos.push({
+			concepto: 'Provisión mensual de vacaciones',
+			formula: `${c.m(rc)} ÷ ${MESES_ANIO} × ${c.pct(r.factor_vacaciones)}`,
+			valor: c.m(vacMes),
+		});
+		const total = rc + essalud + sis + ctsMes + gratiMes + vacMes;
+		const sobrecosto = rc > 0 ? (total - rc) / rc : 0;
+		pasos.push({ concepto: 'Costo mensual total', valor: c.m(total) });
+		return {
+			principal: { etiqueta: 'Costo mensual real para la empresa', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Sueldo ofrecido', valor: c.m(sueldo) },
+				{ etiqueta: 'Sobrecosto laboral', valor: c.pct(sobrecosto) },
+				{ etiqueta: 'Costo anual', valor: c.m(total * MESES_ANIO) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	descanso_medico(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const sueldo = num(v.sueldo_bruto);
+		const dias = num(v.dias_descanso_acumulados);
+		const diario = sueldo / c.p.dias_mes_remuneracion;
+		const limiteEmp = c.p.descanso_medico_dias_cargo_empleador;
+		const diasEmp = Math.min(dias, limiteEmp);
+		const diasEss = Math.max(0, Math.min(dias, c.p.subsidio_incapacidad_max_dias) - limiteEmp);
+		pasos.push({ concepto: 'Remuneración diaria', formula: `${c.m(sueldo)} ÷ ${c.p.dias_mes_remuneracion}`, valor: c.m(diario) });
+		pasos.push({ concepto: `Días a cargo del empleador (primeros ${limiteEmp})`, formula: `${diasEmp} días × ${c.m(diario)}`, valor: c.m(diasEmp * diario) });
+		pasos.push({ concepto: 'Días subsidiados por EsSalud', formula: `${diasEss} días × ${c.m(diario)}`, valor: c.m(diasEss * diario) });
+		if (dias > c.p.subsidio_incapacidad_max_dias) {
+			notas.push(`El subsidio por incapacidad temporal tiene un máximo de ${c.p.subsidio_incapacidad_max_dias} días.`);
+		}
+		const total = (diasEmp + diasEss) * diario;
+		return {
+			principal: { etiqueta: 'Total por descanso médico', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Paga el empleador', valor: c.m(diasEmp * diario) },
+				{ etiqueta: 'Subsidia EsSalud', valor: c.m(diasEss * diario) },
+			],
+			pasos,
+			notas,
+		};
+	},
+};
+
+export function tiposSoportados(): string[] {
+	return Object.keys(calculos);
+}
+
+export function calcular(
+	tipo: string,
+	valores: Valores,
+	parametros: ParametrosGlobales,
+	meta: MetaPais,
+): ResultadoCalculo {
+	const fn = calculos[tipo];
+	if (!fn) {
+		return {
+			principal: { etiqueta: 'No disponible', valor: '—' },
+			resumen: [],
+			pasos: [],
+			notas: [`El tipo de cálculo "${tipo}" aún no está implementado.`],
+		};
+	}
+	return fn(crearCtx(parametros, meta), valores);
+}

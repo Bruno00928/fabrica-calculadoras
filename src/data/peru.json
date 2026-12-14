@@ -1,0 +1,970 @@
+{
+  "meta": {
+    "pais": "Perú",
+    "moneda": "PEN",
+    "simbolo_moneda": "S/",
+    "anio_fiscal": 2026,
+    "locale": "es-PE",
+    "bandera": "🇵🇪",
+    "version": "1.1.0"
+  },
+  "parametros_globales": {
+    "uit_2026": 5500.0,
+    "rmv_2026": 1130.0,
+    "asignacion_familiar_porcentaje": 0.1,
+    "asignacion_familiar_monto": 113.0,
+    "igv_tasa": 0.18,
+    "essalud_tasa": 0.09,
+    "onp_tasa": 0.13,
+    "afp_aporte_obligatorio": 0.1,
+    "afp_prima_seguro_aprox": 0.017,
+    "afp_comision_flujo_promedio": 0.0155,
+    "recargo_horas_extras_2_primeras": 0.25,
+    "recargo_horas_extras_siguientes": 0.35,
+    "trabajo_nocturno_recargo": 0.35,
+    "indemnizacion_despido_sueldos_por_anio": 1.5,
+    "indemnizacion_despido_tope_sueldos": 12,
+    "tramos_impuesto_renta_trabajo": [
+      {
+        "hasta_uit": 5,
+        "tasa": 0.08
+      },
+      {
+        "hasta_uit": 20,
+        "tasa": 0.14
+      },
+      {
+        "hasta_uit": 35,
+        "tasa": 0.17
+      },
+      {
+        "hasta_uit": 45,
+        "tasa": 0.2
+      },
+      {
+        "hasta_uit": null,
+        "tasa": 0.3
+      }
+    ],
+    "deduccion_fija_uit_trabajo": 7,
+    "deduccion_adicional_max_uit_trabajo": 3,
+    "retencion_cuarta_categoria_tasa": 0.08,
+    "limite_emision_rxh_sin_retencion": 1500.0,
+    "nuevo_rus_categorias": [
+      {
+        "categoria": 1,
+        "tope_ingresos_compras": 5000.0,
+        "cuota_mensual": 20.0
+      },
+      {
+        "categoria": 2,
+        "tope_ingresos_compras": 8000.0,
+        "cuota_mensual": 50.0
+      }
+    ],
+    "regimen_mype_tributario_tramos_anuales": [
+      {
+        "hasta_uit": 15,
+        "tasa": 0.1
+      },
+      {
+        "hasta_uit": null,
+        "tasa": 0.295
+      }
+    ],
+    "multa_electoral_porcentaje_uit": {
+      "no_pobre": 0.02,
+      "pobre_no_extremo": 0.01,
+      "pobre_extremo": 0.005,
+      "miembro_mesa_omiso": 0.05
+    },
+    "eps_bono_tasa": 0.0675,
+    "igv_tasa_reducida_mype": 0.1,
+    "dias_anio_comercial": 360,
+    "dias_mes_remuneracion": 30,
+    "horas_jornada_diaria": 8,
+    "cts_divisor_gratificacion": 6,
+    "gratificacion_meses_semestre": 6,
+    "gratificaciones_por_anio": 2,
+    "vacaciones_vencidas_remuneraciones_por_periodo": 1,
+    "vacaciones_vencidas_indemnizacion_por_periodo": 1,
+    "afp_comisiones": {
+      "afp_integra": {
+        "nombre": "AFP Integra",
+        "comision_flujo": 0.0155,
+        "comision_mixta_flujo": 0.0
+      },
+      "afp_prima": {
+        "nombre": "AFP Prima",
+        "comision_flujo": 0.016,
+        "comision_mixta_flujo": 0.0
+      },
+      "afp_profuturo": {
+        "nombre": "AFP Profuturo",
+        "comision_flujo": 0.0169,
+        "comision_mixta_flujo": 0.0
+      },
+      "afp_habitat": {
+        "nombre": "AFP Habitat",
+        "comision_flujo": 0.0147,
+        "comision_mixta_flujo": 0.0
+      }
+    },
+    "regimenes_laborales": {
+      "general": {
+        "factor_cts": 1.0,
+        "factor_gratificacion": 1.0,
+        "factor_vacaciones": 1.0,
+        "aplica_essalud": true,
+        "sis_aporte_mensual_empleador": 0.0
+      },
+      "pequena_empresa": {
+        "factor_cts": 0.5,
+        "factor_gratificacion": 0.5,
+        "factor_vacaciones": 0.5,
+        "aplica_essalud": true,
+        "sis_aporte_mensual_empleador": 0.0
+      },
+      "microempresa": {
+        "factor_cts": 0.0,
+        "factor_gratificacion": 0.0,
+        "factor_vacaciones": 0.5,
+        "aplica_essalud": false,
+        "sis_aporte_mensual_empleador": 15.0
+      }
+    },
+    "rmt_pago_a_cuenta": {
+      "limite_ingresos_uit": 300,
+      "tasa_hasta_limite": 0.01,
+      "tasa_sobre_limite": 0.015
+    },
+    "rmt_limite_ingresos_anuales_uit": 1700,
+    "descanso_medico_dias_cargo_empleador": 20,
+    "subsidio_incapacidad_max_dias": 340
+  },
+  "etiquetas_opciones": {
+    "general": "Régimen General",
+    "pequena_empresa": "Pequeña Empresa (REMYPE)",
+    "microempresa": "Microempresa (REMYPE)",
+    "essalud_9": "EsSalud",
+    "eps_6_75": "EPS (Entidad Prestadora de Salud)",
+    "renuncia": "Renuncia voluntaria",
+    "despido_arbitrario": "Despido arbitrario",
+    "fin_contrato": "Fin de contrato",
+    "afp": "AFP",
+    "onp": "ONP",
+    "onp_13": "ONP",
+    "afp_integra": "AFP Integra",
+    "afp_prima": "AFP Prima",
+    "afp_profuturo": "AFP Profuturo",
+    "afp_habitat": "AFP Habitat",
+    "mixta": "Comisión mixta (sobre saldo)",
+    "flujo": "Comisión sobre el flujo (sueldo)",
+    "2": "2 gratificaciones (julio y diciembre)",
+    "1": "1 gratificación",
+    "0": "Ninguna",
+    "bruto_a_neto": "De bruto a neto (cuánto recibo)",
+    "neto_a_bruto": "De neto a bruto (cuánto emitir)",
+    "sumar_igv": "Agregar IGV a un precio sin impuesto",
+    "extraer_igv": "Extraer el IGV de un precio final",
+    "tasa_general": "Tasa general",
+    "tasa_reducida_mype": "Tasa reducida MYPE (restaurantes y hoteles)",
+    "no_pobre": "No pobre",
+    "pobre_no_extremo": "Pobre no extremo",
+    "pobre_extremo": "Pobre extremo",
+    "uit_a_soles": "De UIT a soles",
+    "soles_a_uit": "De soles a UIT"
+  },
+  "calculadoras": [
+    {
+      "slug": "calculadora-cts-peru",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de CTS Perú 2026",
+      "h1": "Calculadora de CTS en Perú (Mayo y Noviembre)",
+      "meta_description": "Calcula cuánto recibirás de CTS en Perú este 2026 según tu sueldo bruto, asignación familiar y meses trabajados. Fórmula oficial paso a paso.",
+      "tipo_calculo": "cts",
+      "inputs": [
+        {
+          "id": "sueldo_bruto",
+          "label": "Sueldo bruto mensual (S/)",
+          "type": "number",
+          "default": 2500,
+          "min": 0
+        },
+        {
+          "id": "asignacion_familiar",
+          "label": "¿Recibes Asignación Familiar?",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "id": "ultima_gratificacion",
+          "label": "Última gratificación percibida (S/)",
+          "type": "number",
+          "default": 2500,
+          "min": 0
+        },
+        {
+          "id": "meses_computables",
+          "label": "Meses completos trabajados en el semestre (0-6)",
+          "type": "number",
+          "default": 6,
+          "min": 0,
+          "max": 6
+        },
+        {
+          "id": "dias_computables",
+          "label": "Días adicionales trabajados (0-29)",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 29
+        },
+        {
+          "id": "regimen",
+          "label": "Régimen laboral",
+          "type": "select",
+          "options": [
+            "general",
+            "pequena_empresa"
+          ],
+          "default": "general"
+        }
+      ],
+      "formula_texto": "Remuneración Computable (RC) = Sueldo + Asignación Familiar + (1/6 de Gratificación). CTS = (RC / 12 × Meses) + (RC / 360 × Días). En pequeña empresa corresponde el 50%.",
+      "ejemplo": {
+        "escenario": "Trabajador en régimen general con sueldo de S/ 2,400, sin asignación familiar, gratificación de S/ 2,400 y 6 meses completos.",
+        "resultado": "RC = 2,400 + 400 = S/ 2,800. CTS semestral = (2,800 / 12) × 6 = S/ 1,400.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuándo se deposita la CTS en Perú?",
+          "respuesta": "Se deposita dos veces al año: hasta el 15 de mayo (periodo noviembre-abril) y hasta el 15 de noviembre (periodo mayo-octubre)."
+        },
+        {
+          "pregunta": "¿Qué pasa si trabajé menos de un mes?",
+          "respuesta": "Por ley, para tener derecho al beneficio de la CTS debes haber laborado al menos un mes completo en el semestre computable."
+        },
+        {
+          "pregunta": "¿La gratificación entra en el cálculo de la CTS?",
+          "respuesta": "Sí, se suma un sexto (1/6) de la última gratificación percibida en el semestre anterior al depósito."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-gratificacion-peru",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Gratificación Perú 2026 (Julio y Diciembre)",
+      "h1": "Calculadora de Gratificación y Bonificación Extraordinaria 2026",
+      "meta_description": "Calcula tu gratificación de Fiestas Patrias o Navidad en Perú incluyendo el bono extraordinario del 9% (EsSalud) o 6.75% (EPS).",
+      "tipo_calculo": "gratificacion",
+      "inputs": [
+        {
+          "id": "sueldo_bruto",
+          "label": "Sueldo bruto mensual (S/)",
+          "type": "number",
+          "default": 2500,
+          "min": 0
+        },
+        {
+          "id": "asignacion_familiar",
+          "label": "¿Recibes Asignación Familiar?",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "id": "meses_completos",
+          "label": "Meses calendario completos laborados (1-6)",
+          "type": "number",
+          "default": 6,
+          "min": 1,
+          "max": 6
+        },
+        {
+          "id": "seguro_salud",
+          "label": "Tipo de seguro de salud",
+          "type": "select",
+          "options": [
+            "essalud_9",
+            "eps_6_75"
+          ],
+          "default": "essalud_9"
+        },
+        {
+          "id": "regimen",
+          "label": "Régimen laboral",
+          "type": "select",
+          "options": [
+            "general",
+            "pequena_empresa"
+          ],
+          "default": "general"
+        }
+      ],
+      "formula_texto": "Gratificación Base = (Remuneración Computable / 6) × Meses completos laborados. Bono Extraordinario = 9% (EsSalud) o 6.75% (EPS) sobre la gratificación base.",
+      "ejemplo": {
+        "escenario": "Sueldo de S/ 3,000 con asignación familiar (S/ 113), 6 meses completos y EsSalud (9%).",
+        "resultado": "Gratificación = S/ 3,113.00 + Bono 9% (S/ 280.17) = Total a recibir: S/ 3,393.17."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿La gratificación tiene descuentos de AFP u ONP?",
+          "respuesta": "No. Las gratificaciones de julio y diciembre están inafectas de aportes pensionarios (AFP/ONP) y el aporte de EsSalud se entrega directamente al trabajador como bono extraordinario."
+        },
+        {
+          "pregunta": "¿Se pagan los días sueltos en la gratificación?",
+          "respuesta": "A diferencia de la CTS, la gratificación ordinaria se calcula únicamente por meses calendario completos laborados (1 al último día del mes)."
+        },
+        {
+          "pregunta": "¿Cuándo vence el plazo para pagar la gratificación?",
+          "respuesta": "Hasta el 15 de julio para Fiestas Patrias y hasta el 15 de diciembre para Navidad."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-liquidacion-beneficios-sociales-peru",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Liquidación Laboral Perú 2026",
+      "h1": "Calculadora de Liquidación de Beneficios Sociales en Perú",
+      "meta_description": "Calcula tu liquidación por renuncia o despido arbitrario en Perú: CTS trunca, gratificación trunca, vacaciones truncas e indemnización.",
+      "tipo_calculo": "liquidacion",
+      "inputs": [
+        {
+          "id": "sueldo_bruto",
+          "label": "Último sueldo bruto mensual (S/)",
+          "type": "number",
+          "default": 2800,
+          "min": 0
+        },
+        {
+          "id": "asignacion_familiar",
+          "label": "¿Recibes Asignación Familiar?",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "id": "motivo_cese",
+          "label": "Motivo de término",
+          "type": "select",
+          "options": [
+            "renuncia",
+            "despido_arbitrario",
+            "fin_contrato"
+          ],
+          "default": "renuncia"
+        },
+        {
+          "id": "anios_servicio",
+          "label": "Años completos de servicio",
+          "type": "number",
+          "default": 1,
+          "min": 0
+        },
+        {
+          "id": "meses_cts_trunca",
+          "label": "Meses pendientes de CTS (0-5)",
+          "type": "number",
+          "default": 3,
+          "min": 0,
+          "max": 5
+        },
+        {
+          "id": "meses_grati_trunca",
+          "label": "Meses completos pendientes de gratificación (0-5)",
+          "type": "number",
+          "default": 3,
+          "min": 0,
+          "max": 5
+        },
+        {
+          "id": "meses_vacaciones_truncas",
+          "label": "Meses pendientes de vacaciones (0-11)",
+          "type": "number",
+          "default": 6,
+          "min": 0,
+          "max": 11
+        },
+        {
+          "id": "sistema_pension",
+          "label": "Sistema de pensiones",
+          "type": "select",
+          "options": [
+            "afp",
+            "onp"
+          ],
+          "default": "afp"
+        }
+      ],
+      "formula_texto": "Liquidación = CTS Trunca + Gratificación Trunca (+9% bono) + Vacaciones Truncas (menos AFP/ONP) + Indemnización (si aplica 1.5 sueldos por año, tope 12).",
+      "ejemplo": {
+        "escenario": "Renuncia voluntaria con sueldo de S/ 2,500, 3 meses de CTS trunca, 3 meses de grati trunca y 6 meses de vacaciones truncas.",
+        "resultado": "CTS trunca: S/ 625 + Grati trunca con bono: S/ 1,362.50 + Vacaciones truncas netas (~S/ 1,087.50) = Total aprox. S/ 3,075.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuál es el plazo para que la empresa pague la liquidación?",
+          "respuesta": "El empleador tiene un plazo máximo de 48 horas tras producirse el cese para abonar la liquidación y entregar el certificado de trabajo."
+        },
+        {
+          "pregunta": "¿Qué conceptos tienen descuento de AFP u ONP en la liquidación?",
+          "respuesta": "Únicamente las vacaciones truncas o no gozadas están afectas al descuento pensionario (AFP u ONP); la CTS y la gratificación trunca no tienen descuento."
+        },
+        {
+          "pregunta": "¿Cuánto corresponde por despido arbitrario?",
+          "respuesta": "En contratos indeterminados corresponde 1.5 remuneraciones ordinarias por cada año completo de servicios (y dozavos por meses), con un tope de 12 remuneraciones."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-impuesto-renta-quinta-categoria-peru",
+      "categoria": "Tributario",
+      "titulo": "Calculadora de Renta de Quinta Categoría Perú 2026",
+      "h1": "Calculadora de Retención de 5ta Categoría SUNAT 2026",
+      "meta_description": "Calcula cuánto te descontarán mensualmente por Impuesto a la Renta de 5ta categoría en Perú con la UIT 2026 (S/ 5,500).",
+      "tipo_calculo": "quinta_categoria",
+      "inputs": [
+        {
+          "id": "sueldo_bruto",
+          "label": "Sueldo bruto mensual (S/)",
+          "type": "number",
+          "default": 4500,
+          "min": 0
+        },
+        {
+          "id": "gratificaciones_anuales",
+          "label": "Número de gratificaciones al año (0, 1 o 2)",
+          "type": "select",
+          "options": [
+            "2",
+            "1",
+            "0"
+          ],
+          "default": "2"
+        },
+        {
+          "id": "otros_ingresos_anuales",
+          "label": "Bonos, utilidades o comisiones anuales (S/)",
+          "type": "number",
+          "default": 0,
+          "min": 0
+        }
+      ],
+      "formula_texto": "Renta Bruta Anual = (Sueldo × 12) + Gratificaciones + Bonos. Renta Neta = Renta Bruta - 7 UIT. Se aplican tasas progresivas acumulativas (8%, 14%, 17%, 20% y 30%).",
+      "ejemplo": {
+        "escenario": "Sueldo de S/ 4,500 con 2 gratificaciones (14 sueldos = S/ 63,000 anuales) y UIT de S/ 5,500 (7 UIT = S/ 38,500).",
+        "resultado": "Renta neta imponible = S/ 24,500 (dentro del primer tramo de hasta 5 UIT = S/ 27,500 al 8%). Impuesto anual = S/ 1,960.00 (S/ 163.33 al mes)."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Desde qué sueldo mensual se paga quinta categoría en 2026?",
+          "respuesta": "Con una UIT de S/ 5,500, las 7 UIT inafectas equivalen a S/ 38,500 al año. Si percibes 14 sueldos, recién pagas si ganas más de S/ 2,750 brutos al mes."
+        },
+        {
+          "pregunta": "¿Puedo deducir gastos adicionales de las 7 UIT?",
+          "respuesta": "Sí, puedes deducir hasta 3 UIT adicionales por consumos en restaurantes/hoteles (15%), servicios profesionales con RxH (30%), alquileres (30%) y aportes de EsSalud de trabajadores del hogar."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-recibo-por-honorarios-cuarta-categoria",
+      "categoria": "Tributario",
+      "titulo": "Calculadora de Recibo por Honorarios Perú 2026 (4ta Categoría)",
+      "h1": "Calculadora de Recibo por Honorarios y Retención 8% SUNAT",
+      "meta_description": "Calcula el monto bruto o neto de tu Recibo por Honorarios en Perú y verifica si aplica la retención del 8% de Impuesto a la Renta.",
+      "tipo_calculo": "recibo_honorarios",
+      "inputs": [
+        {
+          "id": "modo",
+          "label": "Tipo de cálculo",
+          "type": "select",
+          "options": [
+            "bruto_a_neto",
+            "neto_a_bruto"
+          ],
+          "default": "bruto_a_neto"
+        },
+        {
+          "id": "monto",
+          "label": "Monto en Soles (S/)",
+          "type": "number",
+          "default": 2000,
+          "min": 0
+        },
+        {
+          "id": "suspension_cuarta",
+          "label": "¿Tienes Suspensión de Retenciones de 4ta Categoría?",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "formula_texto": "Si el recibo supera S/ 1,500 y no tienes suspensión de 4ta categoría: Retención = Bruto × 8%. Neto = Bruto × 0.92. Para calcular de Neto a Bruto: Bruto = Neto / 0.92.",
+      "ejemplo": {
+        "escenario": "Emisión de recibo por S/ 2,500 brutos sin constancia de suspensión.",
+        "resultado": "Retención 8%: S/ 200.00. Monto neto a cobrar: S/ 2,300.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuándo no me retienen el 8% en un recibo por honorarios?",
+          "respuesta": "Cuando el monto individual del recibo no supera los S/ 1,500 o cuando presentas tu Constancia de Suspensión de Retenciones de 4ta Categoría vigente."
+        },
+        {
+          "pregunta": "¿Cómo calculo cuánto cobrar para recibir un monto neto exacto?",
+          "respuesta": "Divide el monto neto deseado entre 0.92. Por ejemplo, si quieres recibir S/ 2,000 líquidos, debes emitir el recibo por S/ 2,173.91."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-sueldo-neto-peru",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Sueldo Neto Perú 2026 (AFP, ONP y 5ta Categoría)",
+      "h1": "Calculadora de Sueldo Bruto a Neto en Perú 2026",
+      "meta_description": "Convierte tu sueldo bruto a neto en Perú calculando descuentos de AFP (Integra, Prima, Profuturo, Habitat), ONP y retención de quinta categoría.",
+      "tipo_calculo": "sueldo_neto",
+      "inputs": [
+        {
+          "id": "sueldo_bruto",
+          "label": "Sueldo bruto mensual (S/)",
+          "type": "number",
+          "default": 3000,
+          "min": 0
+        },
+        {
+          "id": "asignacion_familiar",
+          "label": "¿Recibes Asignación Familiar?",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "id": "sistema_pension",
+          "label": "Sistema de pensiones",
+          "type": "select",
+          "options": [
+            "onp_13",
+            "afp_integra",
+            "afp_prima",
+            "afp_profuturo",
+            "afp_habitat"
+          ],
+          "default": "afp_integra"
+        },
+        {
+          "id": "tipo_comision_afp",
+          "label": "Tipo de comisión AFP",
+          "type": "select",
+          "options": [
+            "mixta",
+            "flujo"
+          ],
+          "default": "mixta"
+        }
+      ],
+      "formula_texto": "Sueldo Neto = (Sueldo Bruto + Asignación Familiar) - Descuento Pensión (ONP 13% o AFP ~11.7%-13.3%) - Retención Mensual de 5ta Categoría.",
+      "ejemplo": {
+        "escenario": "Sueldo bruto de S/ 3,000 en ONP (13%) y 2 gratificaciones al año.",
+        "resultado": "Descuento ONP: S/ 390.00 | Impuesto 5ta: S/ 23.33 | Sueldo Neto mensual: S/ 2,586.67."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué conviene más en sueldo líquido inmediato: comisión mixta o flujo?",
+          "respuesta": "La comisión mixta no cobra porcentaje sobre tu sueldo mensual (solo cobra sobre el fondo acumulado anual), por lo que te deja mayor sueldo líquido cada mes."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-horas-extras-peru",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Horas Extras Perú 2026 (25% y 35%)",
+      "h1": "Calculadora de Pago por Horas Extras en Perú",
+      "meta_description": "Calcula cuánto vale tu hora extra en Perú con recargo del 25% (primeras 2 horas) y 35% (a partir de la tercera hora) o en horario nocturno.",
+      "tipo_calculo": "horas_extras",
+      "inputs": [
+        {
+          "id": "sueldo_bruto",
+          "label": "Sueldo mensual (S/)",
+          "type": "number",
+          "default": 2000,
+          "min": 0
+        },
+        {
+          "id": "horas_25",
+          "label": "Horas extras con recargo del 25% (primeras 2h por día)",
+          "type": "number",
+          "default": 4,
+          "min": 0
+        },
+        {
+          "id": "horas_35",
+          "label": "Horas extras con recargo del 35% (desde la 3ra hora)",
+          "type": "number",
+          "default": 2,
+          "min": 0
+        },
+        {
+          "id": "horario_nocturno",
+          "label": "¿Jornada nocturna (10:00 p.m. - 6:00 a.m.)?",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "formula_texto": "Valor Hora Ordinaria = Sueldo / 30 / 8 (si es nocturno, base +35%). Hora extra 25% = Valor Hora × 1.25. Hora extra 35% = Valor Hora × 1.35.",
+      "ejemplo": {
+        "escenario": "Sueldo de S/ 2,400 (valor hora = S/ 10.00), con 2 horas al 25% y 1 hora al 35%.",
+        "resultado": "2 horas × S/ 12.50 + 1 hora × S/ 13.50 = S/ 38.50 adicionales."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cómo se calcula el valor de una hora de trabajo en Perú?",
+          "respuesta": "Se divide la remuneración mensual entre 30 días y luego entre la jornada diaria (generalmente 8 horas, es decir, sueldo / 240)."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-vacaciones-truncas-peru",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Vacaciones Truncas y No Gozadas Perú 2026",
+      "h1": "Calculadora de Vacaciones Truncas en Perú",
+      "meta_description": "Calcula el pago por vacaciones truncas y la triple remuneración vacacional por vacaciones vencidas no gozadas en Perú.",
+      "tipo_calculo": "vacaciones",
+      "inputs": [
+        {
+          "id": "sueldo_bruto",
+          "label": "Sueldo bruto mensual (S/)",
+          "type": "number",
+          "default": 2400,
+          "min": 0
+        },
+        {
+          "id": "asignacion_familiar",
+          "label": "¿Recibes Asignación Familiar?",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "id": "meses_trabajados",
+          "label": "Meses completos laborados del periodo (0-11)",
+          "type": "number",
+          "default": 8,
+          "min": 0,
+          "max": 11
+        },
+        {
+          "id": "dias_trabajados",
+          "label": "Días adicionales laborados (0-29)",
+          "type": "number",
+          "default": 15,
+          "min": 0,
+          "max": 29
+        },
+        {
+          "id": "periodos_vencidos",
+          "label": "Periodos anuales vencidos sin gozar (Triple vacacional)",
+          "type": "number",
+          "default": 0,
+          "min": 0
+        },
+        {
+          "id": "sistema_pension",
+          "label": "Descuento pensionario",
+          "type": "select",
+          "options": [
+            "onp_13",
+            "afp"
+          ],
+          "default": "onp_13"
+        }
+      ],
+      "formula_texto": "Vacaciones Truncas = (Remuneración Computable / 12 × Meses) + (Remuneración Computable / 360 × Días). Aplica descuento de AFP/ONP.",
+      "ejemplo": {
+        "escenario": "Sueldo de S/ 2,400, 8 meses y 15 días trabajados, con descuento ONP (13%).",
+        "resultado": "Bruto: S/ 1,700.00 | Descuento ONP: S/ 221.00 | Neto a recibir: S/ 1,479.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué es la triple remuneración vacacional?",
+          "respuesta": "Si cumples un año de trabajo y no gozas tus vacaciones dentro del año siguiente, te corresponde 1 remuneración por el trabajo realizado, 1 por el descanso adquirido y 1 indemnización equivalente a un sueldo."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-igv-peru-18",
+      "categoria": "Tributario",
+      "titulo": "Calculadora de IGV Perú (18%) — Calcular Base Imponible y Total",
+      "h1": "Calculadora de IGV 18% en Perú (Sunat)",
+      "meta_description": "Calcula fácilmente el IGV del 18% en Perú: añade IGV a un precio base o desglosa el subtotal e IGV a partir de un precio final con factura.",
+      "tipo_calculo": "igv",
+      "inputs": [
+        {
+          "id": "operacion",
+          "label": "¿Qué deseas calcular?",
+          "type": "select",
+          "options": [
+            "sumar_igv",
+            "extraer_igv"
+          ],
+          "default": "extraer_igv"
+        },
+        {
+          "id": "monto",
+          "label": "Monto (S/)",
+          "type": "number",
+          "default": 1180,
+          "min": 0
+        },
+        {
+          "id": "tasa_igv",
+          "label": "Tasa aplicable",
+          "type": "select",
+          "options": [
+            "tasa_general",
+            "tasa_reducida_mype"
+          ],
+          "default": "tasa_general"
+        }
+      ],
+      "formula_texto": "Para añadir IGV: Total = Base × 1.18. Para extraer IGV de un total: Base Imponible = Total / 1.18; IGV = Total - Base Imponible.",
+      "ejemplo": {
+        "escenario": "Factura por un total de S/ 1,180.00 con tasa general del 18%.",
+        "resultado": "Base imponible (Subtotal): S/ 1,000.00 | IGV (18%): S/ 180.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuándo aplica el IGV reducido del 10% en Perú?",
+          "respuesta": "Aplica para micro y pequeñas empresas (MYPE) dedicadas a actividades de restaurantes, hoteles y alojamientos turísticos que cumplan los requisitos de la Ley N.° 31556."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-nuevo-rus-sunat",
+      "categoria": "Tributario",
+      "titulo": "Calculadora Nuevo RUS SUNAT 2026 (Categoría 1 y 2)",
+      "h1": "Calculadora de Cuota Mensual Nuevo RUS Perú",
+      "meta_description": "Determina si te corresponde pagar S/ 20 o S/ 50 en el Nuevo RUS de SUNAT según tus ingresos brutos y adquisiciones mensuales.",
+      "tipo_calculo": "nuevo_rus",
+      "inputs": [
+        {
+          "id": "ingresos_mes",
+          "label": "Total de ingresos brutos del mes (S/)",
+          "type": "number",
+          "default": 4200,
+          "min": 0
+        },
+        {
+          "id": "compras_mes",
+          "label": "Total de adquisiciones/compras del mes (S/)",
+          "type": "number",
+          "default": 3100,
+          "min": 0
+        }
+      ],
+      "formula_texto": "Categoría 1 (S/ 20): Ingresos y compras hasta S/ 5,000. Categoría 2 (S/ 50): Ingresos o compras mayores a S/ 5,000 hasta S/ 8,000. Mayor a S/ 8,000 excede el NRUS.",
+      "ejemplo": {
+        "escenario": "Bodega con ingresos de S/ 4,200 y compras de S/ 3,100 en el mes.",
+        "resultado": "Pertenece a la Categoría 1 del Nuevo RUS. Cuota única mensual: S/ 20.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Puedo emitir facturas estando en el Nuevo RUS?",
+          "respuesta": "No, en el Nuevo RUS solo puedes emitir boletas de venta, tickets o guías de remisión; no otorga derecho a crédito fiscal del IGV."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-regimen-mype-tributario-peru",
+      "categoria": "Tributario",
+      "titulo": "Calculadora Régimen MYPE Tributario (RMT) Perú 2026",
+      "h1": "Calculadora de Impuesto a la Renta Régimen MYPE Tributario",
+      "meta_description": "Calcula el pago a cuenta mensual (1% o 1.5%) y el Impuesto a la Renta anual (10% hasta 15 UIT y 29.5% por el exceso) en el Régimen MYPE Tributario.",
+      "tipo_calculo": "rmt",
+      "inputs": [
+        {
+          "id": "ingresos_anuales",
+          "label": "Ingresos netos anuales proyectados (S/)",
+          "type": "number",
+          "default": 250000,
+          "min": 0
+        },
+        {
+          "id": "utilidad_anual",
+          "label": "Utilidad neta tributaria anual (S/)",
+          "type": "number",
+          "default": 95000,
+          "min": 0
+        }
+      ],
+      "formula_texto": "Pago a cuenta mensual: 1% si ingresos anuales <= 300 UIT; 1.5% si superan 300 UIT. Impuesto Anual: 10% sobre utilidad hasta 15 UIT (S/ 82,500) y 29.5% sobre el exceso.",
+      "ejemplo": {
+        "escenario": "Empresa RMT con utilidad neta anual de S/ 95,000 (UIT 2026 = S/ 5,500; 15 UIT = S/ 82,500).",
+        "resultado": "10% de S/ 82,500 (S/ 8,250) + 29.5% de S/ 12,500 (S/ 3,687.50) = Impuesto anual de S/ 11,937.50."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuál es el límite de ingresos para estar en el Régimen MYPE Tributario?",
+          "respuesta": "Los ingresos netos anuales no deben superar las 1,700 UIT en el ejercicio gravable."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-multa-electoral-onpe-peru",
+      "categoria": "Tributario",
+      "titulo": "Calculadora de Multa Electoral ONPE / JNE Perú 2026",
+      "h1": "Calculadora de Multas Electorales por No Votar o Ser Miembro de Mesa",
+      "meta_description": "Consulta el monto exacto de la multa electoral en Perú según la clasificación de tu distrito (No pobre, Pobre, Pobre extremo) y la UIT 2026.",
+      "tipo_calculo": "multa_electoral",
+      "inputs": [
+        {
+          "id": "clasificacion_distrito",
+          "label": "Clasificación INEI de tu distrito",
+          "type": "select",
+          "options": [
+            "no_pobre",
+            "pobre_no_extremo",
+            "pobre_extremo"
+          ],
+          "default": "no_pobre"
+        },
+        {
+          "id": "no_voto",
+          "label": "¿Omitiste votar?",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "id": "miembro_mesa_omiso",
+          "label": "¿Fuiste sorteado miembro de mesa y no asististe?",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "formula_texto": "Multa por no votar: 2% UIT (No pobre), 1% UIT (Pobre), 0.5% UIT (Pobre extremo). Multa por no asistir como miembro de mesa: 5% UIT (se suma a la multa por no votar).",
+      "ejemplo": {
+        "escenario": "Elector en distrito 'No pobre' (ej. Lima Metropolitana) que no acudió a votar ni cumplió como miembro de mesa.",
+        "resultado": "Multa omiso sufragio (2% de S/ 5,500 = S/ 110) + Multa miembro de mesa (5% = S/ 275) = Total: S/ 385.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué pasa si no pago mi multa electoral?",
+          "respuesta": "No podrás realizar trámites notariales, bancarios, judiciales ni inscribir actos en registros públicos hasta cancelar la multa o tramitar una dispensa."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-conversion-uit-soles-peru",
+      "categoria": "Tributario",
+      "titulo": "Conversor de UIT a Soles y Soles a UIT Perú 2026",
+      "h1": "Calculadora y Conversor de UIT a Soles (2026)",
+      "meta_description": "Convierte cualquier cantidad de UIT a soles peruanos o viceversa usando el valor oficial de la UIT 2026 (S/ 5,500).",
+      "tipo_calculo": "uit_soles",
+      "inputs": [
+        {
+          "id": "direccion",
+          "label": "Tipo de conversión",
+          "type": "select",
+          "options": [
+            "uit_a_soles",
+            "soles_a_uit"
+          ],
+          "default": "uit_a_soles"
+        },
+        {
+          "id": "cantidad",
+          "label": "Valor a convertir",
+          "type": "number",
+          "default": 5,
+          "min": 0
+        }
+      ],
+      "formula_texto": "Soles = Cantidad de UIT × Valor UIT vigente (S/ 5,500). UIT = Monto en Soles / Valor UIT vigente.",
+      "ejemplo": {
+        "escenario": "Convertir 7 UIT (tramo inafecto de impuesto a la renta) a soles en 2026.",
+        "resultado": "7 × S/ 5,500 = S/ 38,500.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Para qué se utiliza la UIT en Perú?",
+          "respuesta": "La Unidad Impositiva Tributaria sirve como índice de referencia para determinar impuestos, multas administrativas, tasas judiciales, límites de regímenes tributarios y topes de beneficios."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-costo-laboral-empleador-peru",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Costo Laboral para Empleador Perú 2026",
+      "h1": "Calculadora de Costo Total de un Trabajador en Planilla (Perú)",
+      "meta_description": "Calcula cuánto le cuesta realmente a una empresa contratar un trabajador en planilla en Perú: sueldo, EsSalud (9%), CTS, gratificaciones y vacaciones.",
+      "tipo_calculo": "costo_empleador",
+      "inputs": [
+        {
+          "id": "sueldo_bruto",
+          "label": "Sueldo bruto mensual ofrecido (S/)",
+          "type": "number",
+          "default": 2500,
+          "min": 0
+        },
+        {
+          "id": "asignacion_familiar",
+          "label": "¿Tiene hijos (Asignación Familiar)?",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "id": "regimen_empresa",
+          "label": "Régimen laboral de la empresa",
+          "type": "select",
+          "options": [
+            "general",
+            "pequena_empresa",
+            "microempresa"
+          ],
+          "default": "general"
+        }
+      ],
+      "formula_texto": "Régimen General: Sueldo + Asignación Familiar + EsSalud (9%) + Provisión CTS (~9.72%) + Provisión Gratificación + Bono 9% (~18.17%) + Provisión Vacaciones (8.33%). Sobrecosto laboral ~45.2%.",
+      "ejemplo": {
+        "escenario": "Empresa en régimen general contrata trabajador con sueldo bruto de S/ 2,500 sin asignación familiar.",
+        "resultado": "Costo mensual real prorrateado para la empresa: ~S/ 3,630.56 (sobrecosto del 45.22%)."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuánto cuesta contratar a alguien en régimen MYPE?",
+          "respuesta": "En Microempresa el sobrecosto es casi nulo (solo SIS subsidiado y 15 días de vacaciones); en Pequeña Empresa el sobrecosto ronda el 26% al reducirse CTS, gratificaciones y vacaciones a la mitad."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-descanso-medico-subsidio-essalud",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Descanso Médico y Subsidio EsSalud Perú 2026",
+      "h1": "Calculadora de Pago por Descanso Médico y Subsidio por Incapacidad",
+      "meta_description": "Calcula cuántos días paga tu empleador (primeros 20 días) y cuánto subsidia EsSalud a partir del día 21 de descanso médico en Perú.",
+      "tipo_calculo": "descanso_medico",
+      "inputs": [
+        {
+          "id": "sueldo_bruto",
+          "label": "Remuneración promedio últimos 12 meses (S/)",
+          "type": "number",
+          "default": 2400,
+          "min": 0
+        },
+        {
+          "id": "dias_descanso_acumulados",
+          "label": "Total de días de descanso médico en el año",
+          "type": "number",
+          "default": 28,
+          "min": 1,
+          "max": 340
+        }
+      ],
+      "formula_texto": "Los primeros 20 días acumulados en el año calendario los asume el empleador al 100%. Desde el día 21 hasta un máximo de 11 meses y 10 días (340 días) los subsidia EsSalud.",
+      "ejemplo": {
+        "escenario": "Sueldo de S/ 2,400 (S/ 80 por día) y 28 días de descanso médico acumulado.",
+        "resultado": "Empleador paga 20 días (S/ 1,600.00) | EsSalud subsidia 8 días (S/ 640.00)."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Los 20 días de descanso médico se cuentan por cada certificado o por todo el año?",
+          "respuesta": "Son acumulativos dentro del mismo año calendario (del 1 de enero al 31 de diciembre), sin importar si provienen de uno o varios certificados médicos."
+        }
+      ]
+    }
+  ]
+}

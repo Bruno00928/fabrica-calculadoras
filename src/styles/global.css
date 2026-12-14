@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+	--font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+	--color-navy-50: #f2f5fa;
+	--color-navy-100: #e3e9f3;
+	--color-navy-200: #c4d1e6;
+	--color-navy-300: #97aed2;
+	--color-navy-400: #6585b8;
+	--color-navy-500: #43649e;
+	--color-navy-600: #324e84;
+	--color-navy-700: #293f6b;
+	--color-navy-800: #1f3054;
+	--color-navy-900: #15213b;
+	--color-navy-950: #0c1526;
+}
+
+@layer base {
+	html {
+		-webkit-text-size-adjust: 100%;
+		scroll-behavior: smooth;
+	}
+	input[type="number"]::-webkit-inner-spin-button,
+	input[type="number"]::-webkit-outer-spin-button {
+		opacity: 0.4;
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-navy-500);
+		outline-offset: 2px;
+	}
+}
+
+/* Texto largo de páginas informativas y legales */
+@layer components {
+	.prosa {
+		@apply leading-relaxed text-slate-700;
+	}
+	.prosa h2 {
+		@apply mt-10 scroll-mt-20 text-xl font-semibold text-navy-950;
+	}
+	.prosa h3 {
+		@apply mt-6 font-semibold text-navy-900;
+	}
+	.prosa p,
+	.prosa ul {
+		@apply mt-3;
+	}
+	.prosa ul {
+		@apply list-disc space-y-1.5 pl-5 marker:text-navy-400;
+	}
+	.prosa a {
+		@apply font-medium text-navy-700 underline decoration-navy-300 underline-offset-2 hover:text-navy-900;
+	}
+	.prosa strong {
+		@apply font-semibold text-slate-900;
+	}
+}

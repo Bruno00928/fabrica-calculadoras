@@ -1,0 +1,54 @@
+export type TipoInput = 'number' | 'boolean' | 'select';
+
+export interface InputCalculadora {
+	id: string;
+	label: string;
+	type: TipoInput;
+	default: number | boolean | string;
+	min?: number;
+	max?: number;
+	options?: string[];
+}
+
+export interface FAQ {
+	pregunta: string;
+	respuesta: string;
+}
+
+export interface Calculadora {
+	slug: string;
+	categoria: string;
+	titulo: string;
+	h1: string;
+	meta_description: string;
+	tipo_calculo: string;
+	inputs: InputCalculadora[];
+	formula_texto: string;
+	ejemplo: { escenario: string; resultado: string };
+	faqs: FAQ[];
+}
+
+export interface MetaPais {
+	pais: string;
+	moneda: string;
+	simbolo_moneda: string;
+	anio_fiscal: number;
+	locale?: string;
+	bandera?: string;
+	version?: string;
+}
+
+/** Bloque `parametros_globales`: cada país define sus propias claves. */
+export type ParametrosGlobales = Record<string, any>;
+
+export interface DatosPais {
+	meta: MetaPais;
+	parametros_globales: ParametrosGlobales;
+	etiquetas_opciones?: Record<string, string>;
+	calculadoras: Calculadora[];
+}
+
+export interface Pais extends DatosPais {
+	/** Slug del país, tomado del nombre del archivo: src/data/[slug].json */
+	slug: string;
+}
