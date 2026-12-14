@@ -48,6 +48,24 @@ const enlacesLegales = [
 		<meta property="og:description" content={description} />
 		<meta property="og:locale" content="es_LA" />
 		{jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+
+		<!-- Google tag (gtag.js): carga asíncrona -->
+		<script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-Z8720Z54E7"></script>
+		<script is:inline>
+			window.dataLayer = window.dataLayer || [];
+			function gtag(){dataLayer.push(arguments);}
+			gtag('js', new Date());
+			gtag('config', 'G-Z8720Z54E7');
+		</script>
+
+		<!-- Microsoft Clarity: inserta su script con async -->
+		<script type="text/javascript" is:inline>
+			(function(c,l,a,r,i,t,y){
+				c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+				t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+				y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+			})(window, document, "clarity", "script", "zst3pto677");
+		</script>
 	</head>
 	<body class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-800 antialiased">
 		<header class="sticky top-0 z-30 border-b border-navy-800 bg-navy-900/95 text-white backdrop-blur">
