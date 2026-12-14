@@ -19,6 +19,10 @@
       "trimestral": 4,
       "mensual": 12,
       "diaria": 365
+    },
+    "bases_dias_anio": {
+      "comercial_360": 360,
+      "natural_365": 365
     }
   },
   "etiquetas_opciones": {
@@ -35,7 +39,9 @@
     "desde_margen": "Tengo el costo y el margen deseado",
     "desde_precio": "Tengo el costo y el precio de venta",
     "directa": "Directa (si A aumenta, X aumenta)",
-    "inversa": "Inversa (si A aumenta, X disminuye)"
+    "inversa": "Inversa (si A aumenta, X disminuye)",
+    "comercial_360": "Año comercial (360 días)",
+    "natural_365": "Año natural (365 días)"
   },
   "calculadoras": [
     {
@@ -345,6 +351,78 @@
         {
           "pregunta": "¿Cómo se calcula el ROI de una campaña de marketing?",
           "respuesta": "Usa como inversión el costo total de la campaña y como retorno la ganancia bruta atribuida a ella (ventas menos el costo de los productos vendidos), no solo las ventas totales."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-conversion-tasas-tea-tem-tna",
+      "categoria": "Finanzas",
+      "titulo": "Calculadora de Conversión de Tasas de Interés (TEA a TEM y TNA)",
+      "h1": "Convertir TEA a TEM, TNA y tasa diaria: calculadora de tasas equivalentes",
+      "meta_description": "Convierte una tasa efectiva anual (TEA) en tasa efectiva mensual (TEM), tasa nominal anual (TNA) y tasa diaria equivalente, con capitalización y base de 360 o 365 días.",
+      "tipo_calculo": "conversion_tasas",
+      "inputs": [
+        { "id": "tea", "label": "Tasa efectiva anual, TEA (%)", "type": "number", "default": 12, "min": 0 },
+        { "id": "capitalizacion", "label": "Capitalización de la TNA", "type": "select", "options": ["mensual", "trimestral", "semestral", "diaria", "anual"], "default": "mensual" },
+        { "id": "base_dias", "label": "Base de días para la tasa diaria", "type": "select", "options": ["comercial_360", "natural_365"], "default": "comercial_360" }
+      ],
+      "formula_texto": "TEM = (1 + TEA)^(1/12) − 1. Tasa del periodo = (1 + TEA)^(1/m) − 1, donde m es el número de capitalizaciones al año. TNA = Tasa del periodo × m. Tasa diaria = (1 + TEA)^(1/360) − 1 con año comercial, o ^(1/365) con año natural.",
+      "ejemplo": {
+        "escenario": "Un crédito con una tasa efectiva anual (TEA) del 12 %, capitalización mensual y año comercial de 360 días.",
+        "resultado": "TEM = (1.12)^(1/12) − 1 = 0.9489 %. TNA con capitalización mensual = 0.9489 % × 12 = 11.3866 %. Tasa efectiva diaria = (1.12)^(1/360) − 1 = 0.031485 %."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Por qué la TEM no es la TEA dividida entre 12?",
+          "respuesta": "Porque la TEA ya incluye el efecto de cobrar intereses sobre intereses. Dividir entre 12 da una tasa nominal; la tasa efectiva mensual equivalente se obtiene con la raíz doceava: (1 + TEA)^(1/12) − 1, que siempre es algo menor."
+        },
+        {
+          "pregunta": "¿Qué diferencia hay entre TEA y TNA?",
+          "respuesta": "La TNA es una tasa de referencia que no considera la capitalización; la TEA sí la incluye y refleja el costo o rendimiento real en un año. Para comparar préstamos o depósitos usa siempre la TEA (o la TCEA, que suma comisiones y seguros)."
+        },
+        {
+          "pregunta": "¿Uso 360 o 365 días para la tasa diaria?",
+          "respuesta": "Los bancos suelen usar el año comercial de 360 días para calcular intereses diarios, aunque algunos productos y países usan 365. Revisa la hoja de resumen o el contrato de tu crédito para saber cuál aplica."
+        },
+        {
+          "pregunta": "¿Cómo paso de TEM a TEA?",
+          "respuesta": "Con la fórmula inversa: TEA = (1 + TEM)^12 − 1. Por ejemplo, una TEM del 1 % equivale a una TEA de aproximadamente 12.68 %."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-inflacion-poder-adquisitivo",
+      "categoria": "Finanzas",
+      "titulo": "Calculadora de Inflación y Poder Adquisitivo",
+      "h1": "Calculadora de Inflación: cuánto valdrá tu dinero y cuánto necesitarás en el futuro",
+      "meta_description": "Calcula el efecto de la inflación en tu dinero: cuánto necesitarás en el futuro para mantener tu poder de compra y cuánto valor real pierden tus ahorros con los años.",
+      "tipo_calculo": "inflacion",
+      "inputs": [
+        { "id": "monto", "label": "Monto actual", "type": "number", "default": 10000, "min": 0 },
+        { "id": "inflacion_anual", "label": "Inflación anual esperada (%)", "type": "number", "default": 5, "min": 0 },
+        { "id": "anios", "label": "Años", "type": "number", "default": 10, "min": 0 }
+      ],
+      "formula_texto": "Valor futuro necesario = Monto × (1 + Inflación)^Años. Poder de compra real = Monto ÷ (1 + Inflación)^Años. Pérdida real de valor = Monto − Poder de compra real.",
+      "ejemplo": {
+        "escenario": "Ahorros de $10,000 con una inflación anual esperada del 5 % durante 10 años.",
+        "resultado": "Inflación acumulada: 62.89 %. Necesitarás $16,288.95 para comprar lo mismo que hoy con $10,000. Si guardas el dinero sin rendimiento, su poder de compra equivaldrá a $6,139.13 de hoy: una pérdida real de $3,860.87 (38.61 %)."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué es el poder adquisitivo?",
+          "respuesta": "Es la cantidad de bienes y servicios que puedes comprar con tu dinero. Cuando los precios suben (inflación), el mismo monto compra menos cosas, aunque la cifra nominal no cambie."
+        },
+        {
+          "pregunta": "¿Cómo protejo mis ahorros de la inflación?",
+          "respuesta": "Invirtiendo en instrumentos cuya rentabilidad neta supere la inflación, como depósitos a plazo, fondos, bonos indexados a la inflación o renta variable diversificada, según tu horizonte y tolerancia al riesgo."
+        },
+        {
+          "pregunta": "¿Por qué la inflación acumulada es mayor que la suma de las anuales?",
+          "respuesta": "Porque es compuesta: cada año los precios suben sobre una base que ya había subido. Con un 5 % anual, en 10 años la inflación acumulada no es del 50 % sino de más del 62 %."
+        },
+        {
+          "pregunta": "¿Qué inflación debo usar en el cálculo?",
+          "respuesta": "Usa la meta o la previsión de inflación del banco central de tu país (por ejemplo, alrededor del 2 % al 3 % en muchas economías) o el promedio de los últimos años si quieres un escenario más conservador."
         }
       ]
     }

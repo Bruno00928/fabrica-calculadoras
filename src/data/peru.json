@@ -140,7 +140,26 @@
     },
     "rmt_limite_ingresos_anuales_uit": 1700,
     "descanso_medico_dias_cargo_empleador": 20,
-    "subsidio_incapacidad_max_dias": 340
+    "subsidio_incapacidad_max_dias": 340,
+    "quinta_retencion_calendario": [
+      { "mes": "enero", "divisor": 12, "restar_retenciones_hasta": 0 },
+      { "mes": "febrero", "divisor": 12, "restar_retenciones_hasta": 0 },
+      { "mes": "marzo", "divisor": 12, "restar_retenciones_hasta": 0 },
+      { "mes": "abril", "divisor": 9, "restar_retenciones_hasta": 3 },
+      { "mes": "mayo", "divisor": 8, "restar_retenciones_hasta": 4 },
+      { "mes": "junio", "divisor": 8, "restar_retenciones_hasta": 4 },
+      { "mes": "julio", "divisor": 8, "restar_retenciones_hasta": 4 },
+      { "mes": "agosto", "divisor": 5, "restar_retenciones_hasta": 7 },
+      { "mes": "setiembre", "divisor": 4, "restar_retenciones_hasta": 8 },
+      { "mes": "octubre", "divisor": 4, "restar_retenciones_hasta": 8 },
+      { "mes": "noviembre", "divisor": 4, "restar_retenciones_hasta": 8 },
+      { "mes": "diciembre", "divisor": 1, "restar_retenciones_hasta": 11 }
+    ],
+    "quinta_nombres_meses": {
+      "enero": "enero", "febrero": "febrero", "marzo": "marzo", "abril": "abril",
+      "mayo": "mayo", "junio": "junio", "julio": "julio", "agosto": "agosto",
+      "setiembre": "setiembre", "octubre": "octubre", "noviembre": "noviembre", "diciembre": "diciembre"
+    }
   },
   "etiquetas_opciones": {
     "general": "Régimen General",
@@ -173,7 +192,19 @@
     "pobre_no_extremo": "Pobre no extremo",
     "pobre_extremo": "Pobre extremo",
     "uit_a_soles": "De UIT a soles",
-    "soles_a_uit": "De soles a UIT"
+    "soles_a_uit": "De soles a UIT",
+    "enero": "Enero (año completo)",
+    "febrero": "Febrero",
+    "marzo": "Marzo",
+    "abril": "Abril",
+    "mayo": "Mayo",
+    "junio": "Junio",
+    "julio": "Julio",
+    "agosto": "Agosto",
+    "setiembre": "Setiembre",
+    "octubre": "Octubre",
+    "noviembre": "Noviembre",
+    "diciembre": "Diciembre"
   },
   "calculadoras": [
     {
@@ -963,6 +994,84 @@
         {
           "pregunta": "¿Los 20 días de descanso médico se cuentan por cada certificado o por todo el año?",
           "respuesta": "Son acumulativos dentro del mismo año calendario (del 1 de enero al 31 de diciembre), sin importar si provienen de uno o varios certificados médicos."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-retencion-quinta-categoria-mes-a-mes-peru",
+      "categoria": "Tributario",
+      "titulo": "Calculadora de Impuesto a la Renta de Quinta Categoría Perú 2026 (mes a mes)",
+      "h1": "Retención de Quinta Categoría Mes a Mes 2026: proyección anual en UIT y descuento de cada boleta",
+      "meta_description": "Calcula la retención de quinta categoría de cada mes con el procedimiento de SUNAT: proyección anual en UIT 2026, deducción de 7 UIT, tramos del 8 % al 30 % y divisores 12, 9, 8, 5 y 4.",
+      "tipo_calculo": "quinta_mes_a_mes",
+      "inputs": [
+        { "id": "sueldo_bruto", "label": "Sueldo bruto mensual (S/)", "type": "number", "default": 6000, "min": 0 },
+        { "id": "mes_inicio", "label": "Mes en que empezaste a trabajar este año", "type": "select", "options": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"], "default": "enero" },
+        { "id": "incluye_gratificaciones", "label": "¿Recibes gratificaciones de julio y diciembre?", "type": "boolean", "default": true },
+        { "id": "otros_ingresos_anuales", "label": "Bonos, utilidades o comisiones previstos en el año (S/)", "type": "number", "default": 0, "min": 0 }
+      ],
+      "formula_texto": "Proyección anual = Sueldo × meses por trabajar + gratificaciones proporcionales + otros ingresos. Renta neta = Proyección − 7 UIT (7 × S/ 5,500 = S/ 38,500). Impuesto anual con tramos acumulativos: 8 % hasta 5 UIT, 14 % hasta 20 UIT, 17 % hasta 35 UIT, 20 % hasta 45 UIT y 30 % por el exceso. Retención mensual (art. 40 del Reglamento): enero a marzo ÷ 12; abril (impuesto − retenido de enero a marzo) ÷ 9; mayo a julio (impuesto − retenido hasta abril) ÷ 8; agosto (− hasta julio) ÷ 5; setiembre a noviembre (− hasta agosto) ÷ 4; diciembre, el saldo.",
+      "ejemplo": {
+        "escenario": "Trabajador con sueldo de S/ 6,000 que labora todo el año con gratificaciones de julio y diciembre, y el mismo sueldo si empieza a trabajar en junio.",
+        "resultado": "Año completo: proyección de S/ 84,000.00 (15.27 UIT), renta neta de S/ 45,500.00 e impuesto anual de S/ 4,720.00 (S/ 2,200.00 al 8 % + S/ 2,520.00 al 14 %): retención de S/ 393.33 todos los meses. Si empieza en junio: proyección de S/ 49,000.00 (8.91 UIT), impuesto de S/ 840.00, retención de S/ 105.00 en junio y julio y de S/ 126.00 de agosto a diciembre."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Por qué mi retención de quinta categoría cambia de un mes a otro?",
+          "respuesta": "Porque SUNAT obliga al empleador a recalcular cada mes la proyección anual y a dividir el saldo del impuesto entre los meses que faltan (12, 9, 8, 5 o 4). Si empiezas a trabajar a mitad de año, o tu sueldo cambia, las retenciones de los últimos meses son distintas a las primeras."
+        },
+        {
+          "pregunta": "¿Qué pasa si empiezo a trabajar a mitad de año?",
+          "respuesta": "La proyección solo incluye los meses que trabajarás y las gratificaciones proporcionales, así que el impuesto anual es menor. Si en el mismo año tuviste otro empleador, debes entregar su certificado de rentas y retenciones para que se sumen tus ingresos."
+        },
+        {
+          "pregunta": "¿La gratificación paga impuesto a la renta de quinta categoría?",
+          "respuesta": "Sí. Las gratificaciones de julio y diciembre forman parte de la renta bruta anual y se incluyen en la proyección desde enero, por eso no se aplica una retención especial en el mes en que las cobras."
+        },
+        {
+          "pregunta": "¿Cómo recupero lo que me retuvieron de más?",
+          "respuesta": "Si al final del año la retención fue mayor que el impuesto (por ejemplo, por deducir gastos adicionales de hasta 3 UIT), puedes pedir la devolución en tu declaración anual de renta, que SUNAT pone a tu disposición entre marzo y mayo."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-liquidacion-renuncia-vs-despido-arbitrario-peru",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Liquidación por Renuncia vs. Despido Arbitrario Perú 2026",
+      "h1": "Renuncia vs. Despido Arbitrario 2026: compara cuánto te corresponde en cada caso",
+      "meta_description": "Compara lado a lado tu liquidación si renuncias o si te despiden sin causa justa en Perú: CTS, gratificación y vacaciones truncas más la indemnización de 1.5 sueldos por año (tope 12).",
+      "tipo_calculo": "renuncia_vs_despido",
+      "inputs": [
+        { "id": "sueldo_bruto", "label": "Sueldo bruto mensual (S/)", "type": "number", "default": 3000, "min": 0 },
+        { "id": "asignacion_familiar", "label": "¿Recibes Asignación Familiar?", "type": "boolean", "default": false },
+        { "id": "anios_servicio", "label": "Años completos de servicio", "type": "number", "default": 3, "min": 0 },
+        { "id": "meses_adicionales", "label": "Meses adicionales de servicio (0-11)", "type": "number", "default": 4, "min": 0, "max": 11 },
+        { "id": "meses_cts_trunca", "label": "Meses pendientes de CTS (0-5)", "type": "number", "default": 3, "min": 0, "max": 5 },
+        { "id": "meses_grati_trunca", "label": "Meses completos pendientes de gratificación (0-5)", "type": "number", "default": 3, "min": 0, "max": 5 },
+        { "id": "meses_vacaciones_truncas", "label": "Meses pendientes de vacaciones (0-11)", "type": "number", "default": 4, "min": 0, "max": 11 },
+        { "id": "sistema_pension", "label": "Sistema de pensiones", "type": "select", "options": ["afp", "onp"], "default": "afp" }
+      ],
+      "formula_texto": "Si renuncias = CTS trunca + Gratificación trunca (+9 % de bono) + Vacaciones truncas (menos AFP u ONP). Si te despiden sin causa justa = lo mismo + Indemnización de 1.5 remuneraciones por año completo y dozavos por meses adicionales, con un tope de 12 remuneraciones.",
+      "ejemplo": {
+        "escenario": "Trabajador con contrato indeterminado, sueldo de S/ 3,000, 3 años y 4 meses de servicio, 3 meses pendientes de CTS y de gratificación, 4 meses de vacaciones truncas y AFP.",
+        "resultado": "Si renuncia: CTS S/ 750.00 + gratificación S/ 1,500.00 + bono S/ 135.00 + vacaciones S/ 1,000.00 − AFP S/ 132.50 = S/ 3,252.50. Si lo despiden sin causa justa, se suma una indemnización de S/ 15,000.00 (1.5 sueldos × 3 años + dozavos por 4 meses): total S/ 18,252.50. Con 10 años la indemnización llegaría al tope de S/ 36,000.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué pierdo si renuncio en lugar de esperar a que me despidan?",
+          "respuesta": "Solo la indemnización por despido arbitrario. La CTS, la gratificación y las vacaciones truncas te corresponden en ambos casos, y el empleador debe pagarlas en un máximo de 48 horas tras el cese."
+        },
+        {
+          "pregunta": "¿Cuánto es la indemnización por despido arbitrario?",
+          "respuesta": "1.5 remuneraciones mensuales por cada año completo de servicios, más dozavos por los meses adicionales, con un tope de 12 remuneraciones. Corresponde a trabajadores con contrato indeterminado que superaron el periodo de prueba."
+        },
+        {
+          "pregunta": "¿Qué hago si me obligan a firmar una renuncia?",
+          "respuesta": "No firmes una renuncia que no deseas. Si te presionan, puedes denunciarlo ante la SUNAFIL o la Autoridad Administrativa de Trabajo; un despido encubierto como renuncia puede declararse arbitrario y darte derecho a la indemnización."
+        },
+        {
+          "pregunta": "¿El despido arbitrario de un contrato a plazo fijo se indemniza igual?",
+          "respuesta": "No. En contratos sujetos a modalidad la indemnización equivale a 1.5 remuneraciones por cada mes que faltaba para terminar el contrato, también con tope de 12 remuneraciones. Esta calculadora compara el caso de contrato indeterminado."
         }
       ]
     }

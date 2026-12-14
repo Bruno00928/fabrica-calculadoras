@@ -40,6 +40,12 @@ Esta es una **plataforma web multipaís de calculadoras SEO programáticas en es
 - Las categorías del filtro salen de `ORDEN_CATEGORIAS` en `datos.ts` más cualquier categoría nueva que aparezca en los JSON.
 - Verificación de tipos: `npx astro check` (además de `npm run build`).
 
+## Parámetros de Perú y Global añadidos
+
+- Perú, `quinta_retencion_calendario`: procedimiento de retención mensual de quinta categoría (artículo 40 del Reglamento). Para cada mes indica el `divisor` y hasta qué mes se restan las retenciones previas (`restar_retenciones_hasta`). `quinta_nombres_meses` da el nombre visible de cada mes.
+- Perú: `beneficiosTruncos()` en `calculos.ts` reúne la CTS, la gratificación y las vacaciones truncas. Lo usan `liquidacion` y `renuncia_vs_despido`.
+- Global: `bases_dias_anio` (año comercial de 360 días o natural de 365) para las tasas diarias.
+
 ## Parámetros de México (`src/data/mexico.json`)
 
 - Los `tipo_calculo` de México llevan el prefijo `mx_` para no chocar con los de Perú (por ejemplo, `mx_liquidacion` frente a `liquidacion`).
@@ -48,6 +54,9 @@ Esta es una **plataforma web multipaís de calculadoras SEO programáticas en es
 - `subsidio_empleo`: porcentaje de la UMA mensual y tope de ingresos.
 - `tabla_vacaciones_lft`: días de vacaciones por año de antigüedad. A partir del último tramo se suman `vacaciones_incremento_dias` cada `vacaciones_anios_por_incremento` años.
 - `imss_cuotas_obreras` e `imss_tope_sbc_umas`: cuota obrera del IMSS estimada sobre el SBC con el factor de integración mínimo.
+- RESICO personas físicas:
+  - `resico_tabla_mensual`: tasa única según el ingreso del mes (artículo 113-E LISR). No funciona por tramos acumulativos.
+  - `resico_retencion_personas_morales` (1,25 %) y `resico_limite_ingresos_anuales`.
 - Exenciones expresadas en UMA: `aguinaldo_exento_umas` (30) y `prima_vacacional_exenta_umas` (15). Prima de antigüedad: 12 días por año, con el salario topado a `prima_antiguedad_tope_salarios_minimos`.
 
 ## Parámetros de España (`src/data/espana.json`)

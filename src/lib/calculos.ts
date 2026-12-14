@@ -118,6 +118,29 @@ function tasaAfpPromedio(c: Ctx) {
 	return c.p.afp_aporte_obligatorio + c.p.afp_prima_seguro_aprox + c.p.afp_comision_flujo_promedio;
 }
 
+/** CTS, gratificación (con bono) y vacaciones truncas, comunes a cualquier cese. */
+function beneficiosTruncos(c: Ctx, v: Valores, rc: number, pasos: Paso[]) {
+	const mCts = num(v.meses_cts_trunca);
+	const mGrati = num(v.meses_grati_trunca);
+	const mVac = num(v.meses_vacaciones_truncas);
+	const cts = (rc / MESES_ANIO) * mCts;
+	pasos.push({ concepto: 'CTS trunca', formula: `${c.m(rc)} ÷ ${MESES_ANIO} × ${mCts}`, valor: c.m(cts) });
+	const grati = (rc / c.p.gratificacion_meses_semestre) * mGrati;
+	pasos.push({ concepto: 'Gratificación trunca', formula: `${c.m(rc)} ÷ ${c.p.gratificacion_meses_semestre} × ${mGrati}`, valor: c.m(grati) });
+	const bono = grati * c.p.essalud_tasa;
+	pasos.push({ concepto: `Bono extraordinario (${c.pct(c.p.essalud_tasa)})`, formula: `${c.m(grati)} × ${c.pct(c.p.essalud_tasa)}`, valor: c.m(bono) });
+	const vac = (rc / MESES_ANIO) * mVac;
+	pasos.push({ concepto: 'Vacaciones truncas (bruto)', formula: `${c.m(rc)} ÷ ${MESES_ANIO} × ${mVac}`, valor: c.m(vac) });
+	const tasa = v.sistema_pension === 'onp' ? c.p.onp_tasa : tasaAfpPromedio(c);
+	const desc = vac * tasa;
+	pasos.push({
+		concepto: `Descuento ${v.sistema_pension === 'onp' ? 'ONP' : 'AFP'} sobre vacaciones (${c.pct(tasa)})`,
+		formula: `${c.m(vac)} × ${c.pct(tasa)}`,
+		valor: `− ${c.m(desc)}`,
+	});
+	return { cts, grati, bono, vac, desc, total: cts + grati + bono + vac - desc };
+}
+
 type FnCalculo = (c: Ctx, v: Valores) => ResultadoCalculo;
 
 const calculos: Record<string, FnCalculo> = {
@@ -192,24 +215,7 @@ const calculos: Record<string, FnCalculo> = {
 		const pasos: Paso[] = [];
 		const notas: string[] = [];
 		const { rc } = remuneracion(c, v, pasos);
-		const mCts = num(v.meses_cts_trunca);
-		const mGrati = num(v.meses_grati_trunca);
-		const mVac = num(v.meses_vacaciones_truncas);
-		const cts = (rc / MESES_ANIO) * mCts;
-		pasos.push({ concepto: 'CTS trunca', formula: `${c.m(rc)} ÷ ${MESES_ANIO} × ${mCts}`, valor: c.m(cts) });
-		const grati = (rc / c.p.gratificacion_meses_semestre) * mGrati;
-		pasos.push({ concepto: 'Gratificación trunca', formula: `${c.m(rc)} ÷ ${c.p.gratificacion_meses_semestre} × ${mGrati}`, valor: c.m(grati) });
-		const bono = grati * c.p.essalud_tasa;
-		pasos.push({ concepto: `Bono extraordinario (${c.pct(c.p.essalud_tasa)})`, formula: `${c.m(grati)} × ${c.pct(c.p.essalud_tasa)}`, valor: c.m(bono) });
-		const vac = (rc / MESES_ANIO) * mVac;
-		pasos.push({ concepto: 'Vacaciones truncas (bruto)', formula: `${c.m(rc)} ÷ ${MESES_ANIO} × ${mVac}`, valor: c.m(vac) });
-		const tasa = v.sistema_pension === 'onp' ? c.p.onp_tasa : tasaAfpPromedio(c);
-		const desc = vac * tasa;
-		pasos.push({
-			concepto: `Descuento ${v.sistema_pension === 'onp' ? 'ONP' : 'AFP'} sobre vacaciones (${c.pct(tasa)})`,
-			formula: `${c.m(vac)} × ${c.pct(tasa)}`,
-			valor: `− ${c.m(desc)}`,
-		});
+		const { cts, grati, bono, vac, desc } = beneficiosTruncos(c, v, rc, pasos);
 		let indem = 0;
 		if (v.motivo_cese === 'despido_arbitrario') {
 			const anios = num(v.anios_servicio);
@@ -268,6 +274,93 @@ const calculos: Record<string, FnCalculo> = {
 			notas: [
 				`Además de las ${c.p.deduccion_fija_uit_trabajo} UIT puedes deducir hasta ${c.p.deduccion_adicional_max_uit_trabajo} UIT adicionales por gastos sustentados (no incluidos en este cálculo).`,
 			],
+		};
+	},
+
+	quinta_mes_a_mes(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const sueldo = num(v.sueldo_bruto);
+		const calendario = c.p.quinta_retencion_calendario as { mes: string; divisor: number; restar_retenciones_hasta: number }[];
+		const inicio = Math.max(0, calendario.findIndex((m) => m.mes === v.mes_inicio));
+		const mesesTrabajados = calendario.length - inicio;
+		// Gratificaciones: proporcionales a los meses trabajados en cada semestre.
+		const semestre = c.p.gratificacion_meses_semestre;
+		const conGratis = bool(v.incluye_gratificaciones);
+		const mesesSem1 = Math.max(0, semestre - inicio);
+		const mesesSem2 = Math.min(semestre, mesesTrabajados);
+		const gratis = conGratis ? (sueldo / semestre) * (mesesSem1 + mesesSem2) : 0;
+		const otros = num(v.otros_ingresos_anuales);
+		const renta = sueldo * mesesTrabajados + gratis + otros;
+		pasos.push({
+			concepto: 'Proyección de renta bruta anual',
+			formula: `${c.m(sueldo)} × ${mesesTrabajados} meses + ${c.m(gratis)} gratificaciones + ${c.m(otros)} otros`,
+			valor: c.m(renta),
+		});
+		pasos.push({ concepto: 'Proyección expresada en UIT', formula: `${c.m(renta)} ÷ ${c.m(c.uit)}`, valor: `${c.n(renta / c.uit)} UIT` });
+		const ded = c.p.deduccion_fija_uit_trabajo * c.uit;
+		const neta = Math.max(0, renta - ded);
+		pasos.push({ concepto: `Renta neta (menos ${c.p.deduccion_fija_uit_trabajo} UIT = ${c.m(ded)})`, formula: `${c.m(renta)} − ${c.m(ded)}`, valor: c.m(neta) });
+		const anual = impuestoProgresivo(c, neta, c.p.tramos_impuesto_renta_trabajo, pasos);
+		pasos.push({ concepto: 'Impuesto anual proyectado', valor: c.m(anual) });
+		// Procedimiento del artículo 40 del Reglamento: divisores 12, 9, 8, 5, 4 y ajuste en diciembre.
+		const retenciones: number[] = [];
+		calendario.forEach((m, i) => {
+			if (i < inicio) return void retenciones.push(0);
+			const previas = retenciones.slice(0, m.restar_retenciones_hasta).reduce((s, r) => s + r, 0);
+			const ret = Math.max(0, (anual - previas) / m.divisor);
+			retenciones.push(ret);
+			pasos.push({
+				concepto: `Retención de ${c.p.quinta_nombres_meses[m.mes]}`,
+				formula: previas > 0 ? `(${c.m(anual)} − ${c.m(previas)} ya retenidos) ÷ ${m.divisor}` : `${c.m(anual)} ÷ ${m.divisor}`,
+				valor: c.m(ret),
+			});
+		});
+		const primera = retenciones[inicio];
+		notas.push('Retención estimada con una remuneración constante. Si tu sueldo cambia o recibes bonos, tu empleador recalcula la proyección cada mes y la retención varía.');
+		notas.push('La bonificación extraordinaria del 9 % y las deducciones adicionales de hasta 3 UIT no se incluyen en la proyección.');
+		return {
+			principal: { etiqueta: `Retención de ${c.p.quinta_nombres_meses[calendario[inicio].mes]}`, valor: c.m(primera) },
+			resumen: [
+				{ etiqueta: 'Impuesto anual', valor: c.m(anual) },
+				{ etiqueta: 'Proyección anual', valor: `${c.n(renta / c.uit)} UIT` },
+				{ etiqueta: 'Renta neta', valor: c.m(neta) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	renuncia_vs_despido(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const { rc } = remuneracion(c, v, pasos);
+		const comunes = beneficiosTruncos(c, v, rc, pasos);
+		pasos.push({ concepto: 'Total si renuncias (beneficios truncos)', valor: c.m(comunes.total) });
+		const anios = num(v.anios_servicio);
+		const meses = num(v.meses_adicionales);
+		const porAnio = c.p.indemnizacion_despido_sueldos_por_anio;
+		const calculada = rc * porAnio * anios + ((rc * porAnio) / MESES_ANIO) * meses;
+		const tope = rc * c.p.indemnizacion_despido_tope_sueldos;
+		const indem = Math.min(calculada, tope);
+		pasos.push({
+			concepto: 'Indemnización por despido arbitrario',
+			formula: `${c.m(rc)} × ${porAnio} × ${c.f(anios)} años + dozavos por ${c.f(meses)} meses (tope ${c.p.indemnizacion_despido_tope_sueldos} sueldos = ${c.m(tope)})`,
+			valor: c.m(indem),
+		});
+		if (calculada > tope) notas.push(`La indemnización se limitó al tope de ${c.p.indemnizacion_despido_tope_sueldos} remuneraciones.`);
+		const despido = comunes.total + indem;
+		pasos.push({ concepto: 'Total si te despiden sin causa justa', formula: `${c.m(comunes.total)} + ${c.m(indem)}`, valor: c.m(despido) });
+		notas.push('En ambos casos cobras la CTS, la gratificación y las vacaciones truncas; la diferencia es la indemnización, que solo corresponde en contratos a plazo indeterminado tras el periodo de prueba.');
+		notas.push('Si renuncias debes avisar con 30 días de anticipación (salvo que el empleador te exonere).');
+		return {
+			principal: { etiqueta: 'Diferencia a favor del despido arbitrario', valor: c.m(indem) },
+			resumen: [
+				{ etiqueta: 'Si renuncias', valor: c.m(comunes.total) },
+				{ etiqueta: 'Si te despiden', valor: c.m(despido) },
+			],
+			pasos,
+			notas,
 		};
 	},
 
@@ -916,7 +1009,123 @@ const calculos: Record<string, FnCalculo> = {
 		return { principal: { etiqueta: 'Retorno sobre la inversión (ROI)', valor: c.pct(roi) }, resumen, pasos, notas };
 	},
 
+	conversion_tasas(c, v) {
+		const pasos: Paso[] = [];
+		const tea = num(v.tea) / 100;
+		const base = c.p.bases_dias_anio[String(v.base_dias)] ?? c.p.bases_dias_anio.comercial_360;
+		const m = c.p.frecuencias_capitalizacion[String(v.capitalizacion)] ?? c.p.frecuencias_capitalizacion.mensual;
+		pasos.push({ concepto: 'Tasa efectiva anual (TEA)', valor: c.pct(tea) });
+		const tem = Math.pow(1 + tea, 1 / MESES_ANIO) - 1;
+		pasos.push({ concepto: 'Tasa efectiva mensual (TEM)', formula: `(1 + ${c.pct(tea)})^(1/${MESES_ANIO}) − 1`, valor: `${c.f(tem * 100, 4)}%` });
+		const periodo = Math.pow(1 + tea, 1 / m) - 1;
+		const tna = periodo * m;
+		pasos.push({ concepto: 'Tasa del periodo de capitalización', formula: `(1 + ${c.pct(tea)})^(1/${m}) − 1`, valor: `${c.f(periodo * 100, 4)}%` });
+		pasos.push({ concepto: 'Tasa nominal anual (TNA)', formula: `${c.f(periodo * 100, 4)}% × ${m} periodos`, valor: `${c.f(tna * 100, 4)}%` });
+		const diaria = Math.pow(1 + tea, 1 / base) - 1;
+		pasos.push({ concepto: 'Tasa efectiva diaria', formula: `(1 + ${c.pct(tea)})^(1/${base}) − 1`, valor: `${c.f(diaria * 100, 6)}%` });
+		return {
+			principal: { etiqueta: 'Tasa efectiva mensual (TEM)', valor: `${c.f(tem * 100, 4)}%` },
+			resumen: [
+				{ etiqueta: 'Tasa nominal anual (TNA)', valor: `${c.f(tna * 100, 4)}%` },
+				{ etiqueta: 'Tasa diaria', valor: `${c.f(diaria * 100, 6)}%` },
+			],
+			pasos,
+			notas: ['La TNA depende de la capitalización elegida: con capitalización mensual, TNA = TEM × 12. La TEA siempre es mayor que la TNA cuando hay más de un periodo al año.'],
+		};
+	},
+
+	inflacion(c, v) {
+		const pasos: Paso[] = [];
+		const monto = num(v.monto);
+		const tasa = num(v.inflacion_anual) / 100;
+		const anios = num(v.anios);
+		const factor = Math.pow(1 + tasa, anios);
+		pasos.push({ concepto: 'Factor de inflación acumulada', formula: `(1 + ${c.pct(tasa)})^${c.f(anios)}`, valor: c.f(factor, 4) });
+		const futuro = monto * factor;
+		pasos.push({ concepto: 'Monto necesario para mantener el poder de compra', formula: `${c.m(monto)} × ${c.f(factor, 4)}`, valor: c.m(futuro) });
+		const real = monto / factor;
+		pasos.push({ concepto: 'Poder de compra futuro de tu dinero actual', formula: `${c.m(monto)} ÷ ${c.f(factor, 4)}`, valor: c.m(real) });
+		const perdida = monto - real;
+		pasos.push({ concepto: 'Pérdida real de valor', formula: `${c.m(monto)} − ${c.m(real)}`, valor: `${c.m(perdida)} (${c.pct(monto ? perdida / monto : 0)})` });
+		return {
+			principal: { etiqueta: `Necesitarás dentro de ${c.f(anios)} años`, valor: c.m(futuro) },
+			resumen: [
+				{ etiqueta: 'Poder de compra real', valor: c.m(real) },
+				{ etiqueta: 'Pérdida de valor', valor: c.pct(monto ? perdida / monto : 0) },
+				{ etiqueta: 'Inflación acumulada', valor: c.pct(factor - 1) },
+			],
+			pasos,
+			notas: ['Supone una inflación constante. Para proteger tus ahorros, la rentabilidad después de impuestos debe superar la inflación.'],
+		};
+	},
+
 	// ───────────── México (LFT, LISR, LSS) ─────────────
+
+	mx_resico(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const ingresos = num(v.ingresos_mes);
+		const tabla = c.p.resico_tabla_mensual as { hasta: number; tasa: number }[];
+		const fila = tabla.find((t) => ingresos <= t.hasta) ?? tabla[tabla.length - 1];
+		pasos.push({ concepto: 'Ingresos cobrados en el mes (sin IVA)', valor: c.m(ingresos) });
+		pasos.push({ concepto: 'Tasa aplicable (tabla mensual)', formula: `Ingresos hasta ${c.m(fila.hasta)}`, valor: c.pct(fila.tasa) });
+		const isr = ingresos * fila.tasa;
+		pasos.push({ concepto: 'ISR mensual', formula: `${c.m(ingresos)} × ${c.pct(fila.tasa)}`, valor: c.m(isr) });
+		const retenido = bool(v.retencion_personas_morales) ? ingresos * c.p.resico_retencion_personas_morales : 0;
+		if (retenido > 0) pasos.push({ concepto: `Retención de personas morales (${c.pct(c.p.resico_retencion_personas_morales)})`, formula: `${c.m(ingresos)} × ${c.pct(c.p.resico_retencion_personas_morales)}`, valor: `− ${c.m(retenido)}` });
+		const pagar = Math.max(0, isr - retenido);
+		pasos.push({ concepto: 'ISR a pagar en la declaración mensual', formula: retenido > 0 ? `${c.m(isr)} − ${c.m(retenido)}` : undefined, valor: c.m(pagar) });
+		if (retenido > isr) notas.push(`La retención supera al ISR del mes en ${c.m(retenido - isr)}: ese excedente es un saldo a favor que puedes compensar o pedir en devolución.`);
+		if (ingresos * MESES_ANIO > c.p.resico_limite_ingresos_anuales) notas.push(`Si tus ingresos del año superan ${c.m(c.p.resico_limite_ingresos_anuales)} dejas de tributar en RESICO.`);
+		notas.push('La tasa se aplica sobre el total de ingresos cobrados del mes, sin deducir gastos. El pago se presenta a más tardar el día 17 del mes siguiente.');
+		return {
+			principal: { etiqueta: 'ISR RESICO a pagar', valor: c.m(pagar) },
+			resumen: [
+				{ etiqueta: 'Tasa', valor: c.pct(fila.tasa) },
+				{ etiqueta: 'ISR del mes', valor: c.m(isr) },
+				...(retenido > 0 ? [{ etiqueta: 'Ya retenido', valor: c.m(retenido) }] : []),
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	mx_sdi(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const mx = datosMx(c);
+		const sd = salarioDiarioMx(c, num(v.sueldo_mensual), pasos);
+		const anios = Math.max(1, Math.floor(num(v.anios_antiguedad)) || 1);
+		const dVac = diasVacacionesMx(c, anios);
+		const dAgui = num(v.dias_aguinaldo);
+		const prima = num(v.porcentaje_prima) / 100;
+		pasos.push({ concepto: `Vacaciones según la LFT (año ${anios})`, valor: `${dVac} días` });
+		const factor = 1 + (dAgui + dVac * prima) / c.p.dias_anio;
+		pasos.push({
+			concepto: 'Factor de integración',
+			formula: `1 + (${c.f(dAgui)} días de aguinaldo + ${dVac} días × ${c.pct(prima)}) ÷ ${c.p.dias_anio}`,
+			valor: c.f(factor, 4),
+		});
+		let sdi = sd * factor;
+		pasos.push({ concepto: 'Salario diario integrado', formula: `${c.m(sd)} × ${c.f(factor, 4)}`, valor: c.m(sdi) });
+		const tope = c.p.imss_tope_sbc_umas * mx.umaDiaria;
+		if (sdi > tope) {
+			notas.push(`El SDI supera el tope de ${c.p.imss_tope_sbc_umas} UMA (${c.m(tope)}): para IMSS e Infonavit se cotiza con ese tope.`);
+			sdi = tope;
+			pasos.push({ concepto: `SDI topado a ${c.p.imss_tope_sbc_umas} UMA`, valor: c.m(sdi) });
+		}
+		notas.push('Factor con las prestaciones mínimas de ley. Si recibes vales, bonos fijos u otras prestaciones, tu SDI real es mayor.');
+		return {
+			principal: { etiqueta: 'Salario diario integrado (SDI)', valor: c.m(sdi) },
+			resumen: [
+				{ etiqueta: 'Factor de integración', valor: c.f(factor, 4) },
+				{ etiqueta: 'Salario diario', valor: c.m(sd) },
+				{ etiqueta: 'SDI mensual (× 30)', valor: c.m(sdi * c.p.dias_mes_salario) },
+			],
+			pasos,
+			notas,
+		};
+	},
 
 	mx_aguinaldo(c, v) {
 		const pasos: Paso[] = [];

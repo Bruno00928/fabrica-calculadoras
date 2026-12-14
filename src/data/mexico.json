@@ -72,7 +72,16 @@
       "invalidez_vida": 0.00625,
       "cesantia_vejez": 0.01125
     },
-    "imss_tope_sbc_umas": 25
+    "imss_tope_sbc_umas": 25,
+    "resico_tabla_mensual": [
+      { "hasta": 25000, "tasa": 0.01 },
+      { "hasta": 50000, "tasa": 0.011 },
+      { "hasta": 83333.33, "tasa": 0.015 },
+      { "hasta": 208333.33, "tasa": 0.02 },
+      { "hasta": 3500000, "tasa": 0.025 }
+    ],
+    "resico_retencion_personas_morales": 0.0125,
+    "resico_limite_ingresos_anuales": 3500000
   },
   "etiquetas_opciones": {
     "agregar_iva": "Agregar IVA a un precio sin IVA",
@@ -369,6 +378,78 @@
         {
           "pregunta": "¿La prima de antigüedad paga ISR?",
           "respuesta": "Los pagos por separación (prima de antigüedad e indemnizaciones) están exentos hasta 90 UMA por cada año de servicio. El excedente se grava con una tasa especial calculada sobre tu último sueldo."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-isr-resico-personas-fisicas-mexico",
+      "categoria": "Tributario",
+      "titulo": "Calculadora de ISR RESICO Personas Físicas México 2026",
+      "h1": "Calculadora de ISR RESICO 2026: tasa del 1 % al 2.5 % sobre tus ingresos del mes",
+      "meta_description": "Calcula el ISR mensual del Régimen Simplificado de Confianza (RESICO) para personas físicas 2026: tasa del 1.00 % al 2.50 % según la tabla mensual y retención del 1.25 % de personas morales.",
+      "tipo_calculo": "mx_resico",
+      "inputs": [
+        { "id": "ingresos_mes", "label": "Ingresos cobrados en el mes, sin IVA ($)", "type": "number", "default": 40000, "min": 0 },
+        { "id": "retencion_personas_morales", "label": "¿Todos estos ingresos te los pagaron personas morales (con retención del 1.25 %)?", "type": "boolean", "default": false }
+      ],
+      "formula_texto": "ISR mensual = Ingresos cobrados en el mes (sin IVA) × Tasa de la tabla mensual del artículo 113-E LISR: 1.00 % hasta $25,000; 1.10 % hasta $50,000; 1.50 % hasta $83,333.33; 2.00 % hasta $208,333.33 y 2.50 % hasta $3,500,000. La tasa se aplica sobre el total, no por tramos. Si te pagó una persona moral, se resta la retención del 1.25 %.",
+      "ejemplo": {
+        "escenario": "Persona física en RESICO que cobró $40,000 sin IVA en el mes.",
+        "resultado": "Le corresponde la tasa del 1.10 % (ingresos de hasta $50,000): ISR de $40,000 × 1.10 % = $440.00. Si todo se lo pagaron personas morales, ya le retuvieron $500.00 (1.25 %), así que paga $0.00 y le queda saldo a favor."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuánto ISR pago en RESICO?",
+          "respuesta": "Entre el 1.00 % y el 2.50 % de los ingresos que cobraste en el mes, sin IVA y sin restar gastos. La tasa depende del monto: por ejemplo, con ingresos de hasta $25,000 al mes pagas el 1 %."
+        },
+        {
+          "pregunta": "¿La tasa de RESICO se aplica por tramos como la tarifa normal?",
+          "respuesta": "No. Se busca la tasa que corresponde al total de ingresos del mes y se aplica sobre todo el monto. Por eso, con $40,000 de ingresos pagas el 1.10 % sobre los $40,000 completos."
+        },
+        {
+          "pregunta": "¿Quién puede tributar en RESICO como persona física?",
+          "respuesta": "Personas con actividades empresariales, profesionales o arrendamiento cuyos ingresos del año no superen $3,500,000. No pueden entrar, entre otros, quienes son socios de personas morales o reciben ingresos asimilados a salarios sujetos a regímenes preferentes."
+        },
+        {
+          "pregunta": "¿Qué pasa con la retención del 1.25 % de personas morales?",
+          "respuesta": "Cuando facturas a una persona moral, esta te retiene el 1.25 % del ingreso sin IVA. Esa retención se acredita contra el ISR del mes, así que solo pagas la diferencia (o nada, si la retención la cubre)."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-salario-diario-integrado-sdi-mexico",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Salario Diario Integrado (SDI) México 2026",
+      "h1": "Calculadora de Salario Diario Integrado 2026: factor de integración y SDI para IMSS e Infonavit",
+      "meta_description": "Calcula tu salario diario integrado (SDI) 2026 con el factor de integración automático: 15 días de aguinaldo, vacaciones según la LFT y prima vacacional del 25 %, con el tope de 25 UMA.",
+      "tipo_calculo": "mx_sdi",
+      "inputs": [
+        { "id": "sueldo_mensual", "label": "Sueldo mensual bruto ($)", "type": "number", "default": 15000, "min": 0 },
+        { "id": "anios_antiguedad", "label": "Años de antigüedad (en curso)", "type": "number", "default": 3, "min": 0 },
+        { "id": "dias_aguinaldo", "label": "Días de aguinaldo (mínimo de ley: 15)", "type": "number", "default": 15, "min": 0 },
+        { "id": "porcentaje_prima", "label": "Prima vacacional (%)", "type": "number", "default": 25, "min": 0 }
+      ],
+      "formula_texto": "Salario diario = Sueldo mensual ÷ 30. Factor de integración = 1 + (Días de aguinaldo + Días de vacaciones × Prima vacacional) ÷ 365, con los días de vacaciones de la tabla de la LFT según la antigüedad. SDI = Salario diario × Factor, con un tope de 25 UMA ($2,932.75 diarios en 2026) para cotizar al IMSS e Infonavit.",
+      "ejemplo": {
+        "escenario": "Trabajador con sueldo mensual de $15,000 ($500 diarios), 3 años de antigüedad y prestaciones mínimas de ley.",
+        "resultado": "Vacaciones del año 3: 16 días. Factor de integración: 1 + (15 + 16 × 25 %) ÷ 365 = 1.0521. SDI: $500 × 1.0521 = $526.03 diarios. En su primer año (12 días de vacaciones) el factor sería 1.0493 y el SDI $524.66."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué es el salario diario integrado?",
+          "respuesta": "Es el salario diario más la parte proporcional de las prestaciones que recibes (aguinaldo, prima vacacional y otras). Es la base con la que cotizas al IMSS e Infonavit y con la que se calculan indemnizaciones y pensiones."
+        },
+        {
+          "pregunta": "¿Cuál es el factor de integración mínimo en 2026?",
+          "respuesta": "Con las prestaciones mínimas de ley (15 días de aguinaldo, 12 días de vacaciones el primer año y 25 % de prima vacacional) el factor es 1.0493. Aumenta cada año porque crecen los días de vacaciones."
+        },
+        {
+          "pregunta": "¿Por qué el SDI cambia con la antigüedad?",
+          "respuesta": "Porque desde la reforma de vacaciones dignas cada año de antigüedad suma días de vacaciones y, con ellos, prima vacacional. El patrón debe actualizar tu SDI ante el IMSS cuando cambian tus prestaciones."
+        },
+        {
+          "pregunta": "¿Hay un tope para el salario diario integrado?",
+          "respuesta": "Sí. Para cotizar al IMSS y al Infonavit el SDI se limita a 25 veces la UMA diaria. Con la UMA 2026 de $117.31, el tope es de $2,932.75 diarios."
         }
       ]
     }
