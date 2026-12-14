@@ -11,14 +11,31 @@ interface Props {
 	/** Páginas que no deben indexarse (se excluyen también del sitemap en astro.config.mjs). */
 	noindex?: boolean;
 	jsonLd?: Record<string, unknown>[];
+	/** Imagen propia para redes sociales (ruta o URL). Si se omite, se usa la de la sección (public/og/). */
+	ogImage?: string;
+	ogImageAlt?: string;
 }
 
-const { title, description = SITIO.descripcion, canonicalPath, noindex = false, jsonLd = [] } = Astro.props;
+const { title, description = SITIO.descripcion, canonicalPath, noindex = false, jsonLd = [], ogImage, ogImageAlt } = Astro.props;
 
 // URL canónica limpia: dominio de `site`, sin index.html, sin query ni hash y con "/" final.
 let ruta = (canonicalPath ?? Astro.url.pathname).replace(/index\.html$/, '');
 if (!ruta.endsWith('/')) ruta += '/';
 const canonical = new URL(ruta, Astro.site).href;
+
+// Imagen para redes sociales según el primer segmento de la URL (public/og/<seccion>.png).
+const totalCalculadoras = paises.reduce((n, p) => n + p.calculadoras.length, 0);
+const OG_ALT: Record<string, string> = {
+	default: `${SITIO.nombre}: ${totalCalculadoras} calculadoras gratuitas con valores 2026`,
+	peru: 'Calculadoras laborales y tributarias de Perú 2026',
+	mexico: 'Calculadoras de aguinaldo, finiquito e ISR de México 2026',
+	espana: 'Calculadoras de sueldo neto, finiquito y paro de España 2026',
+	global: 'Calculadoras financieras: interés compuesto, margen y ROI',
+};
+const primerSegmento = ruta.split('/').filter(Boolean)[0] ?? '';
+const seccionOg = primerSegmento in OG_ALT ? primerSegmento : 'default';
+const ogImagen = new URL(ogImage ?? `/og/${seccionOg}.png`, Astro.site ?? Astro.url).href;
+const ogAlt = ogImageAlt ?? OG_ALT[seccionOg];
 
 const enlacesLegales = [
 	{ href: '/privacidad/', texto: 'Política de privacidad' },
@@ -47,6 +64,12 @@ const enlacesLegales = [
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:locale" content="es_LA" />
+		<meta property="og:image" content={ogImagen} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={ogAlt} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content={ogImagen} />
 		{jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
 
 		<!-- Google tag (gtag.js): carga asíncrona -->
