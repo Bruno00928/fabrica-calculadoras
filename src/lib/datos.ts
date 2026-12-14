@@ -2,19 +2,39 @@ import type { Calculadora, DatosPais, Pais } from './tipos';
 
 /**
  * Carga automáticamente todos los archivos src/data/*.json.
- * Añadir un país nuevo = crear src/data/[pais].json con la misma estructura.
+ * Añadir un país o región nuevo = crear src/data/[codigo].json con la misma estructura.
  */
 const archivos = import.meta.glob<DatosPais>('../data/*.json', { eager: true, import: 'default' });
 
+/** Países primero (orden alfabético) y después las regiones como "Global". */
 export const paises: Pais[] = Object.entries(archivos)
 	.map(([ruta, datos]) => ({
 		...datos,
 		slug: ruta.split('/').pop()!.replace(/\.json$/, ''),
 	}))
-	.sort((a, b) => a.meta.pais.localeCompare(b.meta.pais, 'es'));
+	.sort(
+		(a, b) =>
+			Number(esRegion(a)) - Number(esRegion(b)) || a.meta.pais.localeCompare(b.meta.pais, 'es'),
+	);
 
-/** Categorías fijas del filtro de la portada (además de "Todas"). */
-export const CATEGORIAS = ['Laboral', 'Tributario', 'Finanzas'] as const;
+export function esRegion(p: { meta: { tipo?: string } }): boolean {
+	return p.meta.tipo === 'region';
+}
+
+/** Título de la sección: "Calculadoras Perú 2026" o el `titulo_seccion` definido en el JSON. */
+export function tituloSeccion(p: Pais): string {
+	return p.meta.titulo_seccion ?? `Calculadoras ${p.meta.pais} ${p.meta.anio_fiscal}`;
+}
+
+/**
+ * Categorías del filtro de la portada (además de "Todas"): primero las de este orden base
+ * y después cualquier categoría nueva que aparezca en los JSON.
+ */
+const ORDEN_CATEGORIAS = ['Laboral', 'Tributario', 'Finanzas', 'Matemáticas'];
+export const CATEGORIAS: string[] = [
+	...ORDEN_CATEGORIAS,
+	...new Set(paises.flatMap((p) => p.calculadoras.map((c) => c.categoria))),
+].filter((c, i, todas) => todas.indexOf(c) === i);
 
 export function obtenerPais(slug: string): Pais | undefined {
 	return paises.find((p) => p.slug === slug);

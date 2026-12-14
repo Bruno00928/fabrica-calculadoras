@@ -36,6 +36,9 @@ Esta es una **plataforma web multipaís de calculadoras SEO programáticas en es
 - Rutas: `/` (portada con buscador y filtros), `/[pais]/` y `/[pais]/[slug]/`.
 - Las etiquetas visibles de las opciones de los `select` van en `etiquetas_opciones` del JSON del país.
 - Para añadir un `tipo_calculo` nuevo: primero sus parámetros en `parametros_globales`, luego su función en `calculos.ts`.
+- Regiones: un JSON con `meta.tipo: "region"` (como `src/data/global.json`) agrupa calculadoras universales que funcionan con cualquier moneda. Usa `meta.titulo_seccion` y `meta.descripcion_seccion` para sus textos y aparece después de los países.
+- Las categorías del filtro salen de `ORDEN_CATEGORIAS` en `datos.ts` más cualquier categoría nueva que aparezca en los JSON.
+- Verificación de tipos: `npx astro check` (además de `npm run build`).
 
 ## SEO técnico
 

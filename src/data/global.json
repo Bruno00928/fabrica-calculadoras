@@ -1,0 +1,352 @@
+{
+  "meta": {
+    "pais": "Global",
+    "codigo": "global",
+    "tipo": "region",
+    "titulo_seccion": "Calculadoras financieras y matemáticas",
+    "descripcion_seccion": "Herramientas universales que funcionan en cualquier país y con cualquier moneda: ingresa los montos en la moneda que uses.",
+    "moneda": "USD",
+    "simbolo_moneda": "$",
+    "anio_fiscal": 2026,
+    "locale": "es-419",
+    "bandera": "🌐",
+    "version": "1.0.0"
+  },
+  "parametros_globales": {
+    "frecuencias_capitalizacion": {
+      "anual": 1,
+      "semestral": 2,
+      "trimestral": 4,
+      "mensual": 12,
+      "diaria": 365
+    }
+  },
+  "etiquetas_opciones": {
+    "mensual": "Mensual (12 veces al año)",
+    "trimestral": "Trimestral (4 veces al año)",
+    "semestral": "Semestral (2 veces al año)",
+    "anual": "Anual (1 vez al año)",
+    "diaria": "Diaria (365 veces al año)",
+    "anios": "Años",
+    "meses": "Meses",
+    "porcentaje_de": "Calcular el X% de Y",
+    "que_porcentaje": "¿Qué porcentaje es X de Y?",
+    "variacion": "Variación porcentual de X (inicial) a Y (final)",
+    "desde_margen": "Tengo el costo y el margen deseado",
+    "desde_precio": "Tengo el costo y el precio de venta",
+    "directa": "Directa (si A aumenta, X aumenta)",
+    "inversa": "Inversa (si A aumenta, X disminuye)"
+  },
+  "calculadoras": [
+    {
+      "slug": "calculadora-interes-compuesto",
+      "categoria": "Finanzas",
+      "titulo": "Calculadora de Interés Compuesto con Aportes Mensuales",
+      "h1": "Calculadora de Interés Compuesto Online",
+      "meta_description": "Calcula cuánto crecerá tu dinero con interés compuesto: capital inicial, aportes mensuales, tasa anual y frecuencia de capitalización. Resultado paso a paso.",
+      "tipo_calculo": "interes_compuesto",
+      "inputs": [
+        { "id": "capital_inicial", "label": "Capital inicial", "type": "number", "default": 10000, "min": 0 },
+        { "id": "aporte_mensual", "label": "Aporte mensual", "type": "number", "default": 200, "min": 0 },
+        { "id": "tasa_anual", "label": "Tasa de interés anual (%)", "type": "number", "default": 8, "min": 0 },
+        { "id": "anios", "label": "Plazo (años)", "type": "number", "default": 10, "min": 0, "max": 100 },
+        {
+          "id": "frecuencia",
+          "label": "Frecuencia de capitalización",
+          "type": "select",
+          "options": ["mensual", "trimestral", "semestral", "anual", "diaria"],
+          "default": "mensual"
+        }
+      ],
+      "formula_texto": "Primero se obtiene la tasa mensual equivalente: i = (1 + r/n)^(n/12) − 1, donde r es la tasa anual y n las capitalizaciones por año. Monto final = Capital × (1 + i)^meses + Aporte × [(1 + i)^meses − 1] / i. Intereses generados = Monto final − (Capital + Aportes).",
+      "ejemplo": {
+        "escenario": "Inviertes $ 10,000 iniciales y aportas $ 200 cada mes durante 10 años a una tasa anual del 8% con capitalización mensual.",
+        "resultado": "Monto final: $ 58,785.61. Total aportado: $ 34,000.00 ($ 10,000 + 120 aportes de $ 200). Intereses generados: $ 24,785.61. La tasa efectiva anual equivalente es 8.3%."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué es el interés compuesto?",
+          "respuesta": "Es el interés que se calcula sobre el capital inicial más los intereses acumulados de periodos anteriores. A diferencia del interés simple, los intereses también generan intereses, por lo que el crecimiento es exponencial."
+        },
+        {
+          "pregunta": "¿Qué diferencia hay entre capitalización mensual y anual?",
+          "respuesta": "Con capitalización mensual los intereses se suman al capital 12 veces al año, así que empiezan a generar intereses antes. Por eso una tasa del 8% anual capitalizable mensualmente equivale a una tasa efectiva anual de aproximadamente 8.3%."
+        },
+        {
+          "pregunta": "¿Qué es la regla del 72?",
+          "respuesta": "Es un atajo para estimar cuántos años tarda una inversión en duplicarse: divide 72 entre la tasa anual. Por ejemplo, al 8% anual tu dinero se duplica en unos 9 años (72 / 8)."
+        },
+        {
+          "pregunta": "¿Este cálculo incluye la inflación o los impuestos?",
+          "respuesta": "No. El resultado es nominal: no descuenta inflación, comisiones ni impuestos sobre las ganancias. Para estimar el rendimiento real, resta la inflación esperada a la tasa anual."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-cuota-prestamo-hipoteca",
+      "categoria": "Finanzas",
+      "titulo": "Calculadora de Cuota de Préstamo e Hipoteca",
+      "h1": "Calculadora de Cuota Mensual de Préstamo o Hipoteca",
+      "meta_description": "Calcula la cuota mensual fija de tu préstamo personal, vehicular o hipotecario, el total a pagar y los intereses según el monto, la tasa anual y el plazo.",
+      "tipo_calculo": "cuota_prestamo",
+      "inputs": [
+        { "id": "monto_prestamo", "label": "Monto del préstamo", "type": "number", "default": 100000, "min": 0 },
+        { "id": "tasa_anual", "label": "Tasa de interés anual (%)", "type": "number", "default": 9, "min": 0 },
+        { "id": "plazo", "label": "Plazo", "type": "number", "default": 20, "min": 1 },
+        { "id": "unidad_plazo", "label": "El plazo está en", "type": "select", "options": ["anios", "meses"], "default": "anios" }
+      ],
+      "formula_texto": "Sistema francés (cuota fija): Cuota = P × i / [1 − (1 + i)^−n], donde P es el monto del préstamo, i la tasa mensual (tasa anual / 12) y n el número de cuotas mensuales. Total a pagar = Cuota × n. Intereses = Total a pagar − P.",
+      "ejemplo": {
+        "escenario": "Hipoteca de $ 100,000 a 20 años (240 cuotas) con una tasa de interés anual del 9% (0.75% mensual).",
+        "resultado": "Cuota mensual: $ 899.73. Total a pagar: $ 215,934.23. Total de intereses: $ 115,934.23. En la primera cuota, $ 750.00 son intereses y $ 149.73 amortizan capital."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué es el sistema de amortización francés?",
+          "respuesta": "Es el método más usado por bancos: pagas la misma cuota todos los meses. Al inicio la mayor parte de la cuota son intereses y, con el tiempo, aumenta la parte que reduce el capital."
+        },
+        {
+          "pregunta": "¿Conviene elegir un plazo más largo?",
+          "respuesta": "Un plazo más largo reduce la cuota mensual, pero aumenta mucho el total de intereses. Por ejemplo, el mismo préstamo a 30 años en lugar de 20 tendrá cuotas más bajas pero pagarás bastante más en intereses."
+        },
+        {
+          "pregunta": "¿La cuota incluye seguros y comisiones?",
+          "respuesta": "No. Esta calculadora muestra solo capital e intereses. Los bancos suelen añadir seguro de desgravamen, seguro del inmueble y comisiones, que aumentan la cuota real. Revisa la TCEA o el CAT de tu entidad."
+        },
+        {
+          "pregunta": "¿Qué pasa si hago pagos anticipados?",
+          "respuesta": "Un prepago reduce el capital pendiente, por lo que puedes bajar la cuota o acortar el plazo. En ambos casos pagas menos intereses en total; consulta si tu entidad cobra penalidad por prepago."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-porcentajes",
+      "categoria": "Matemáticas",
+      "titulo": "Calculadora de Porcentajes Online (3 en 1)",
+      "h1": "Calculadora de Porcentajes: % de un número, qué porcentaje es y variación",
+      "meta_description": "Calcula el porcentaje de un número, qué porcentaje representa un valor respecto a otro y la variación porcentual (aumento o disminución) entre dos valores.",
+      "tipo_calculo": "porcentajes",
+      "inputs": [
+        {
+          "id": "modo",
+          "label": "¿Qué quieres calcular?",
+          "type": "select",
+          "options": ["porcentaje_de", "que_porcentaje", "variacion"],
+          "default": "porcentaje_de"
+        },
+        { "id": "valor_x", "label": "Valor X", "type": "number", "default": 15 },
+        { "id": "valor_y", "label": "Valor Y", "type": "number", "default": 200 }
+      ],
+      "formula_texto": "X% de Y = (X / 100) × Y. Qué porcentaje es X de Y = (X / Y) × 100. Variación porcentual de X (inicial) a Y (final) = (Y − X) / X × 100; si es positiva es un aumento y si es negativa, una disminución.",
+      "ejemplo": {
+        "escenario": "Tres casos: el 15% de 200; qué porcentaje es 30 de 200; y la variación de un precio que pasa de 80 a 100.",
+        "resultado": "El 15% de 200 es 30. 30 es el 15% de 200. De 80 a 100 hay un aumento del 25% (diferencia de 20 sobre 80)."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cómo se calcula el porcentaje de un número?",
+          "respuesta": "Multiplica el número por el porcentaje y divide entre 100. Por ejemplo, el 15% de 200 es 200 × 15 / 100 = 30."
+        },
+        {
+          "pregunta": "¿Cómo saber qué porcentaje representa un número de otro?",
+          "respuesta": "Divide la parte entre el total y multiplica por 100. Por ejemplo, 30 de 200 es 30 / 200 × 100 = 15%."
+        },
+        {
+          "pregunta": "¿Cómo se calcula un aumento o una disminución porcentual?",
+          "respuesta": "Resta el valor inicial al valor final, divide el resultado entre el valor inicial y multiplica por 100. Si pasa de 80 a 100, la variación es (100 − 80) / 80 × 100 = 25%."
+        },
+        {
+          "pregunta": "¿Por qué subir un 20% y luego bajar un 20% no deja el mismo valor?",
+          "respuesta": "Porque el segundo porcentaje se aplica sobre una base distinta. 100 + 20% = 120, pero 120 − 20% = 96. Las variaciones porcentuales no se compensan sumándolas y restándolas."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-margen-ganancia-precio-venta",
+      "categoria": "Finanzas",
+      "titulo": "Calculadora de Margen de Ganancia y Precio de Venta",
+      "h1": "Calculadora de Margen de Ganancia, Markup y Precio de Venta",
+      "meta_description": "Calcula el precio de venta a partir del costo y el margen deseado, o la ganancia, el margen sobre venta y el markup sobre costo de un producto.",
+      "tipo_calculo": "margen_ganancia",
+      "inputs": [
+        {
+          "id": "modo",
+          "label": "¿Qué datos tienes?",
+          "type": "select",
+          "options": ["desde_margen", "desde_precio"],
+          "default": "desde_margen"
+        },
+        { "id": "costo", "label": "Costo del producto", "type": "number", "default": 60, "min": 0 },
+        { "id": "margen_deseado", "label": "Margen deseado sobre la venta (%)", "type": "number", "default": 40, "min": 0, "max": 99.99 },
+        { "id": "precio_venta", "label": "Precio de venta (si ya lo tienes)", "type": "number", "default": 100, "min": 0 }
+      ],
+      "formula_texto": "Precio de venta = Costo / (1 − Margen deseado). Ganancia neta = Precio − Costo. Margen sobre venta = Ganancia / Precio × 100. Markup sobre costo = Ganancia / Costo × 100.",
+      "ejemplo": {
+        "escenario": "Un producto cuesta $ 60 y quieres ganar un margen del 40% sobre el precio de venta.",
+        "resultado": "Precio de venta: $ 60 / (1 − 0.40) = $ 100.00. Ganancia neta: $ 40.00. Margen sobre venta: 40%. Markup sobre costo: 66.67%."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuál es la diferencia entre margen y markup?",
+          "respuesta": "El margen se calcula sobre el precio de venta (ganancia / precio) y el markup sobre el costo (ganancia / costo). Con un costo de 60 y precio de 100, el margen es 40% pero el markup es 66.67%."
+        },
+        {
+          "pregunta": "¿Por qué no basta con sumar el 40% al costo?",
+          "respuesta": "Porque sumar un 40% al costo es un markup del 40%, que da un margen sobre la venta de solo 28.57%. Para ganar un 40% sobre el precio, divide el costo entre (1 − 0.40)."
+        },
+        {
+          "pregunta": "¿Qué costos debo incluir en el costo del producto?",
+          "respuesta": "Incluye todo lo necesario para tener el producto listo para vender: compra o materiales, mano de obra directa, empaque, transporte y comisiones de venta. Los gastos fijos del negocio se analizan mejor con el punto de equilibrio."
+        },
+        {
+          "pregunta": "¿El precio de venta incluye impuestos?",
+          "respuesta": "No. Esta calculadora trabaja con precios sin impuestos. Si en tu país se aplica un impuesto al consumo (IVA o IGV), súmalo después al precio de venta calculado."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-descuentos",
+      "categoria": "Finanzas",
+      "titulo": "Calculadora de Descuentos: Precio Final y Ahorro",
+      "h1": "Calculadora de Descuentos y Precio con Rebaja",
+      "meta_description": "Calcula el precio final con descuento y cuánto ahorras: ingresa el precio original y el porcentaje de descuento. Ideal para ofertas, rebajas y Black Friday.",
+      "tipo_calculo": "descuento",
+      "inputs": [
+        { "id": "precio_original", "label": "Precio original", "type": "number", "default": 250, "min": 0 },
+        { "id": "porcentaje_descuento", "label": "Descuento (%)", "type": "number", "default": 20, "min": 0, "max": 100 }
+      ],
+      "formula_texto": "Ahorro = Precio original × Descuento / 100. Precio final = Precio original − Ahorro, que equivale a Precio original × (1 − Descuento / 100).",
+      "ejemplo": {
+        "escenario": "Un producto de $ 250 tiene un 20% de descuento.",
+        "resultado": "Ahorro: $ 250 × 20% = $ 50.00. Precio final: $ 200.00 (pagas el 80% del precio original)."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cómo se calcula un descuento rápidamente?",
+          "respuesta": "Multiplica el precio por el porcentaje que sí pagas. Con un 20% de descuento pagas el 80%, así que basta con multiplicar el precio por 0.80."
+        },
+        {
+          "pregunta": "¿Dos descuentos del 20% equivalen a un 40%?",
+          "respuesta": "No. Los descuentos sucesivos se aplican sobre el precio ya rebajado: 20% + 20% equivale a un 36% de descuento total, porque pagas 0.80 × 0.80 = 0.64 del precio original."
+        },
+        {
+          "pregunta": "¿Cómo calculo el precio original a partir del precio rebajado?",
+          "respuesta": "Divide el precio final entre (1 − descuento). Si pagaste $ 200 con un 20% de descuento, el precio original era 200 / 0.80 = $ 250."
+        },
+        {
+          "pregunta": "¿El descuento se aplica antes o después de impuestos?",
+          "respuesta": "Depende de la tienda y del país, pero normalmente el precio anunciado ya incluye impuestos y el descuento se aplica sobre ese precio final. Si el impuesto se suma al pagar, se calcula sobre el precio ya rebajado."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-regla-de-tres",
+      "categoria": "Matemáticas",
+      "titulo": "Calculadora de Regla de Tres Simple (Directa e Inversa)",
+      "h1": "Calculadora de Regla de Tres Simple Directa e Inversa",
+      "meta_description": "Resuelve cualquier regla de tres simple, directa o inversa: ingresa los valores A, B y C y obtén el valor de X con el procedimiento paso a paso.",
+      "tipo_calculo": "regla_de_tres",
+      "inputs": [
+        { "id": "tipo", "label": "Tipo de proporción", "type": "select", "options": ["directa", "inversa"], "default": "directa" },
+        { "id": "valor_a", "label": "Valor A (dato conocido)", "type": "number", "default": 3 },
+        { "id": "valor_b", "label": "Valor B (lo que corresponde a A)", "type": "number", "default": 12 },
+        { "id": "valor_c", "label": "Valor C (nuevo dato; buscamos su X)", "type": "number", "default": 5 }
+      ],
+      "formula_texto": "Planteamiento: si A corresponde a B, ¿qué valor X corresponde a C? Regla de tres directa: X = (B × C) / A. Regla de tres inversa: X = (A × B) / C.",
+      "ejemplo": {
+        "escenario": "Directa: si 3 kg de fruta cuestan $ 12, ¿cuánto cuestan 5 kg? Inversa: si 4 obreros terminan una obra en 12 días, ¿cuánto tardan 6 obreros?",
+        "resultado": "Directa: X = (12 × 5) / 3 = 20, es decir, $ 20. Inversa: X = (4 × 12) / 6 = 8 días."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuándo se usa la regla de tres directa?",
+          "respuesta": "Cuando las dos magnitudes aumentan o disminuyen en la misma proporción: más kilos cuestan más dinero, más horas de trabajo producen más unidades o más distancia consume más combustible."
+        },
+        {
+          "pregunta": "¿Cuándo se usa la regla de tres inversa?",
+          "respuesta": "Cuando una magnitud aumenta y la otra disminuye: más trabajadores tardan menos días, más velocidad significa menos tiempo de viaje o más personas reciben una porción menor."
+        },
+        {
+          "pregunta": "¿Cómo sé si una proporción es directa o inversa?",
+          "respuesta": "Pregúntate: si duplico A, ¿qué pasa con B? Si B también se duplica, es directa. Si B se reduce a la mitad, es inversa."
+        },
+        {
+          "pregunta": "¿Qué es una regla de tres compuesta?",
+          "respuesta": "Es la que relaciona tres o más magnitudes a la vez (por ejemplo, obreros, días y horas diarias). Se resuelve encadenando varias reglas de tres simples, una por cada magnitud."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-punto-de-equilibrio",
+      "categoria": "Finanzas",
+      "titulo": "Calculadora de Punto de Equilibrio en Unidades y Ventas",
+      "h1": "Calculadora de Punto de Equilibrio para tu Negocio",
+      "meta_description": "Calcula cuántas unidades debes vender y cuántos ingresos necesitas para cubrir tus costos fijos y variables y no tener pérdidas ni ganancias.",
+      "tipo_calculo": "punto_equilibrio",
+      "inputs": [
+        { "id": "costos_fijos", "label": "Costos fijos totales del periodo", "type": "number", "default": 5000, "min": 0 },
+        { "id": "precio_unitario", "label": "Precio de venta por unidad", "type": "number", "default": 25, "min": 0 },
+        { "id": "costo_variable_unitario", "label": "Costo variable por unidad", "type": "number", "default": 15, "min": 0 }
+      ],
+      "formula_texto": "Margen de contribución unitario = Precio de venta − Costo variable unitario. Punto de equilibrio en unidades = Costos fijos / Margen de contribución. Ingresos de equilibrio = Unidades de equilibrio × Precio de venta.",
+      "ejemplo": {
+        "escenario": "Un negocio tiene costos fijos de $ 5,000 al mes, vende cada producto a $ 25 y cada unidad le cuesta $ 15 en materiales y comisiones.",
+        "resultado": "Margen de contribución: $ 10.00 por unidad. Punto de equilibrio: 5,000 / 10 = 500 unidades al mes. Ingresos de equilibrio: 500 × $ 25 = $ 12,500.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué es el punto de equilibrio?",
+          "respuesta": "Es el nivel de ventas en el que los ingresos cubren exactamente todos los costos, fijos y variables. En ese punto no hay pérdidas ni ganancias; cada unidad vendida por encima genera utilidad."
+        },
+        {
+          "pregunta": "¿Qué diferencia hay entre costos fijos y variables?",
+          "respuesta": "Los costos fijos no cambian con el volumen de ventas (alquiler, sueldos, internet). Los variables aumentan con cada unidad vendida (materia prima, empaques, comisiones por venta)."
+        },
+        {
+          "pregunta": "¿Qué es el margen de contribución?",
+          "respuesta": "Es lo que aporta cada unidad vendida para cubrir los costos fijos: precio de venta menos costo variable. Cuanto mayor sea, menos unidades necesitas vender para llegar al equilibrio."
+        },
+        {
+          "pregunta": "¿Cómo puedo reducir mi punto de equilibrio?",
+          "respuesta": "Subiendo el precio de venta, bajando el costo variable por unidad (negociando con proveedores) o reduciendo los costos fijos. Cualquiera de las tres acciones hace que necesites vender menos."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-roi-retorno-inversion",
+      "categoria": "Finanzas",
+      "titulo": "Calculadora de ROI (Retorno de la Inversión)",
+      "h1": "Calculadora de ROI: Retorno sobre la Inversión",
+      "meta_description": "Calcula el ROI de una inversión o campaña: ganancia neta, porcentaje de retorno sobre la inversión y ROI anualizado para comparar inversiones de distinto plazo.",
+      "tipo_calculo": "roi",
+      "inputs": [
+        { "id": "inversion_inicial", "label": "Inversión inicial", "type": "number", "default": 10000, "min": 0 },
+        { "id": "retorno_total", "label": "Retorno total obtenido (valor final)", "type": "number", "default": 13500, "min": 0 },
+        { "id": "anios", "label": "Duración de la inversión en años (opcional, 0 para omitir)", "type": "number", "default": 2, "min": 0 }
+      ],
+      "formula_texto": "Ganancia neta = Retorno total − Inversión inicial. ROI = Ganancia neta / Inversión inicial × 100. ROI anualizado = (Retorno total / Inversión inicial)^(1 / años) − 1.",
+      "ejemplo": {
+        "escenario": "Inviertes $ 10,000 y, al cabo de 2 años, recuperas un total de $ 13,500.",
+        "resultado": "Ganancia neta: $ 3,500.00. ROI: 3,500 / 10,000 × 100 = 35%. ROI anualizado: (13,500 / 10,000)^(1/2) − 1 = 16.19% por año."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué es el ROI?",
+          "respuesta": "El ROI (Return on Investment) mide cuánto ganaste o perdiste en relación con lo que invertiste. Un ROI del 35% significa que por cada $ 100 invertidos obtuviste $ 35 de ganancia neta."
+        },
+        {
+          "pregunta": "¿Qué es un buen ROI?",
+          "respuesta": "Depende del riesgo y del plazo. Lo importante es compararlo con alternativas de riesgo similar y con la inflación: un ROI que no supera la inflación significa que perdiste poder adquisitivo."
+        },
+        {
+          "pregunta": "¿Por qué calcular el ROI anualizado?",
+          "respuesta": "Porque permite comparar inversiones de distinta duración. Un 35% en 2 años equivale a un 16.19% anual compuesto, que puedes comparar directamente con la tasa anual de un depósito o un fondo."
+        },
+        {
+          "pregunta": "¿Cómo se calcula el ROI de una campaña de marketing?",
+          "respuesta": "Usa como inversión el costo total de la campaña y como retorno la ganancia bruta atribuida a ella (ventas menos el costo de los productos vendidos), no solo las ventas totales."
+        }
+      ]
+    }
+  ]
+}

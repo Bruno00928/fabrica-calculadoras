@@ -28,7 +28,8 @@ interface Ctx {
 	p: ParametrosGlobales;
 	meta: MetaPais;
 	m: (n: number) => string; // moneda
-	n: (n: number, dec?: number) => string; // número
+	n: (n: number, dec?: number) => string; // número con decimales fijos
+	f: (n: number, maxDec?: number) => string; // número sin ceros sobrantes (hasta maxDec decimales)
 	pct: (tasa: number) => string; // porcentaje
 	uit: number;
 }
@@ -43,6 +44,8 @@ function crearCtx(p: ParametrosGlobales, meta: MetaPais): Ctx {
 		p,
 		meta,
 		n: num,
+		f: (v, maxDec = 4) =>
+			new Intl.NumberFormat(locale, { maximumFractionDigits: maxDec }).format(Number.isFinite(v) ? v : 0),
 		m: (v) => `${meta.simbolo_moneda} ${num(v)}`,
 		pct: (t) =>
 			`${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(t * 100)}%`,
@@ -656,6 +659,261 @@ const calculos: Record<string, FnCalculo> = {
 			pasos,
 			notas,
 		};
+	},
+
+	// ───────────── Calculadoras financieras y matemáticas universales ─────────────
+
+	interes_compuesto(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const capital = num(v.capital_inicial);
+		const aporte = num(v.aporte_mensual);
+		const r = num(v.tasa_anual) / 100;
+		const anios = num(v.anios);
+		const frecuencia = String(v.frecuencia);
+		const n = Number(c.p.frecuencias_capitalizacion?.[frecuencia] ?? MESES_ANIO);
+		const meses = anios * MESES_ANIO;
+		// Tasa mensual equivalente: los aportes se hacen cada mes aunque la capitalización tenga otra frecuencia.
+		const iMes = Math.pow(1 + r / n, n / MESES_ANIO) - 1;
+		const tea = Math.pow(1 + r / n, n) - 1;
+		pasos.push({ concepto: 'Capitalizaciones por año', valor: c.n(n, 0) });
+		pasos.push({ concepto: 'Tasa efectiva anual (TEA)', formula: `(1 + ${c.pct(r)} ÷ ${n})^${n} − 1`, valor: c.pct(tea) });
+		pasos.push({ concepto: 'Tasa mensual equivalente', formula: `(1 + ${c.pct(r)} ÷ ${n})^(${n} ÷ ${MESES_ANIO}) − 1`, valor: c.pct(iMes) });
+		const factor = Math.pow(1 + iMes, meses);
+		const fvCapital = capital * factor;
+		const fvAportes = iMes === 0 ? aporte * meses : aporte * ((factor - 1) / iMes);
+		pasos.push({ concepto: 'Capital inicial al final del plazo', formula: `${c.m(capital)} × (1 + i)^${c.n(meses, 0)}`, valor: c.m(fvCapital) });
+		pasos.push({
+			concepto: 'Aportes mensuales al final del plazo',
+			formula: `${c.m(aporte)} × [(1 + i)^${c.n(meses, 0)} − 1] ÷ i`,
+			valor: c.m(fvAportes),
+		});
+		const total = fvCapital + fvAportes;
+		const aportado = capital + aporte * meses;
+		const intereses = total - aportado;
+		pasos.push({ concepto: 'Total aportado', formula: `${c.m(capital)} + ${c.m(aporte)} × ${c.n(meses, 0)} meses`, valor: c.m(aportado) });
+		pasos.push({ concepto: 'Intereses generados', formula: `${c.m(total)} − ${c.m(aportado)}`, valor: c.m(intereses) });
+		notas.push('Se asume que los aportes se realizan al final de cada mes y que la tasa se mantiene constante.');
+		return {
+			principal: { etiqueta: 'Monto final', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Total aportado', valor: c.m(aportado) },
+				{ etiqueta: 'Intereses generados', valor: c.m(intereses) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	cuota_prestamo(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const monto = num(v.monto_prestamo);
+		const r = num(v.tasa_anual) / 100;
+		const plazo = num(v.plazo);
+		const n = Math.round(v.unidad_plazo === 'meses' ? plazo : plazo * MESES_ANIO);
+		const i = r / MESES_ANIO;
+		pasos.push({ concepto: 'Número de cuotas mensuales', formula: v.unidad_plazo === 'meses' ? `${plazo} meses` : `${plazo} años × ${MESES_ANIO}`, valor: c.n(n, 0) });
+		pasos.push({ concepto: 'Tasa de interés mensual', formula: `${c.pct(r)} ÷ ${MESES_ANIO}`, valor: c.pct(i) });
+		if (n <= 0) {
+			notas.push('Ingresa un plazo mayor que cero.');
+			return { principal: { etiqueta: 'Cuota mensual', valor: c.m(0) }, resumen: [], pasos, notas };
+		}
+		const cuota = i === 0 ? monto / n : (monto * i) / (1 - Math.pow(1 + i, -n));
+		pasos.push({
+			concepto: 'Cuota mensual fija (sistema francés)',
+			formula: i === 0 ? `${c.m(monto)} ÷ ${n}` : `${c.m(monto)} × i ÷ [1 − (1 + i)^−${n}]`,
+			valor: c.m(cuota),
+		});
+		const interes1 = monto * i;
+		pasos.push({ concepto: 'Primera cuota: parte de intereses', formula: `${c.m(monto)} × ${c.pct(i)}`, valor: c.m(interes1) });
+		pasos.push({ concepto: 'Primera cuota: amortización de capital', formula: `${c.m(cuota)} − ${c.m(interes1)}`, valor: c.m(cuota - interes1) });
+		const total = cuota * n;
+		const intereses = total - monto;
+		pasos.push({ concepto: 'Total a pagar', formula: `${c.m(cuota)} × ${n}`, valor: c.m(total) });
+		pasos.push({ concepto: 'Total de intereses', formula: `${c.m(total)} − ${c.m(monto)}`, valor: c.m(intereses) });
+		notas.push('No incluye seguros, comisiones ni impuestos, que pueden elevar el costo real del préstamo.');
+		return {
+			principal: { etiqueta: 'Cuota mensual', valor: c.m(cuota) },
+			resumen: [
+				{ etiqueta: 'Total a pagar', valor: c.m(total) },
+				{ etiqueta: 'Total de intereses', valor: c.m(intereses) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	porcentajes(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const x = num(v.valor_x);
+		const y = num(v.valor_y);
+		if (v.modo === 'que_porcentaje') {
+			if (y === 0) {
+				notas.push('Y no puede ser cero: no se puede dividir entre cero.');
+				return { principal: { etiqueta: `${c.f(x)} es de ${c.f(y)}`, valor: '—' }, resumen: [], pasos, notas };
+			}
+			const p = x / y;
+			pasos.push({ concepto: 'División', formula: `${c.f(x)} ÷ ${c.f(y)}`, valor: c.f(p, 4) });
+			pasos.push({ concepto: 'Convertir a porcentaje', formula: `${c.f(p, 4)} × 100`, valor: c.pct(p) });
+			return { principal: { etiqueta: `${c.f(x)} es de ${c.f(y)}`, valor: c.pct(p) }, resumen: [], pasos, notas };
+		}
+		if (v.modo === 'variacion') {
+			if (x === 0) {
+				notas.push('El valor inicial (X) no puede ser cero para calcular una variación porcentual.');
+				return { principal: { etiqueta: 'Variación porcentual', valor: '—' }, resumen: [], pasos, notas };
+			}
+			const dif = y - x;
+			const p = dif / Math.abs(x);
+			pasos.push({ concepto: 'Diferencia (final − inicial)', formula: `${c.f(y)} − ${c.f(x)}`, valor: c.f(dif) });
+			pasos.push({ concepto: 'Variación relativa', formula: `${c.f(dif)} ÷ ${c.f(Math.abs(x))} × 100`, valor: c.pct(p) });
+			return {
+				principal: { etiqueta: p >= 0 ? 'Aumento porcentual' : 'Disminución porcentual', valor: `${p > 0 ? '+' : ''}${c.pct(p)}` },
+				resumen: [{ etiqueta: 'Diferencia absoluta', valor: c.f(dif) }],
+				pasos,
+				notas,
+			};
+		}
+		const resultado = (x / 100) * y;
+		pasos.push({ concepto: 'Convertir el porcentaje a decimal', formula: `${c.f(x)} ÷ 100`, valor: c.f(x / 100, 4) });
+		pasos.push({ concepto: 'Multiplicar por Y', formula: `${c.f(x / 100, 4)} × ${c.f(y)}`, valor: c.f(resultado) });
+		return { principal: { etiqueta: `El ${c.f(x)}% de ${c.f(y)} es`, valor: c.f(resultado) }, resumen: [], pasos, notas };
+	},
+
+	margen_ganancia(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const costo = num(v.costo);
+		let precio: number;
+		if (v.modo === 'desde_precio') {
+			precio = num(v.precio_venta);
+			pasos.push({ concepto: 'Precio de venta ingresado', valor: c.m(precio) });
+		} else {
+			const margen = num(v.margen_deseado) / 100;
+			if (margen >= 1) {
+				notas.push('El margen sobre la venta debe ser menor que 100%: con un margen del 100% el costo tendría que ser cero.');
+				return { principal: { etiqueta: 'Precio de venta', valor: '—' }, resumen: [], pasos, notas };
+			}
+			precio = costo / (1 - margen);
+			pasos.push({ concepto: 'Precio de venta sugerido', formula: `${c.m(costo)} ÷ (1 − ${c.pct(margen)})`, valor: c.m(precio) });
+		}
+		const ganancia = precio - costo;
+		const margenVenta = precio !== 0 ? ganancia / precio : 0;
+		const markup = costo !== 0 ? ganancia / costo : 0;
+		pasos.push({ concepto: 'Ganancia neta por unidad', formula: `${c.m(precio)} − ${c.m(costo)}`, valor: c.m(ganancia) });
+		pasos.push({ concepto: 'Margen sobre la venta', formula: `${c.m(ganancia)} ÷ ${c.m(precio)} × 100`, valor: c.pct(margenVenta) });
+		pasos.push({ concepto: 'Markup sobre el costo', formula: `${c.m(ganancia)} ÷ ${c.m(costo)} × 100`, valor: c.pct(markup) });
+		if (ganancia < 0) notas.push('El precio de venta es menor que el costo: estás vendiendo con pérdida.');
+		return {
+			principal: v.modo === 'desde_precio'
+				? { etiqueta: 'Ganancia neta por unidad', valor: c.m(ganancia) }
+				: { etiqueta: 'Precio de venta', valor: c.m(precio) },
+			resumen: [
+				{ etiqueta: 'Ganancia neta', valor: c.m(ganancia) },
+				{ etiqueta: 'Margen sobre venta', valor: c.pct(margenVenta) },
+				{ etiqueta: 'Markup sobre costo', valor: c.pct(markup) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	descuento(c, v) {
+		const pasos: Paso[] = [];
+		const precio = num(v.precio_original);
+		const d = num(v.porcentaje_descuento) / 100;
+		const ahorro = precio * d;
+		const final = precio - ahorro;
+		pasos.push({ concepto: 'Precio original', valor: c.m(precio) });
+		pasos.push({ concepto: `Descuento (${c.pct(d)})`, formula: `${c.m(precio)} × ${c.pct(d)}`, valor: `− ${c.m(ahorro)}` });
+		pasos.push({ concepto: 'Precio final', formula: `${c.m(precio)} − ${c.m(ahorro)}`, valor: c.m(final) });
+		return {
+			principal: { etiqueta: 'Precio final', valor: c.m(final) },
+			resumen: [
+				{ etiqueta: 'Ahorro', valor: c.m(ahorro) },
+				{ etiqueta: 'Pagas el', valor: c.pct(1 - d) },
+			],
+			pasos,
+			notas: [],
+		};
+	},
+
+	regla_de_tres(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const a = num(v.valor_a);
+		const b = num(v.valor_b);
+		const cc = num(v.valor_c);
+		const inversa = v.tipo === 'inversa';
+		pasos.push({ concepto: 'Planteamiento', formula: `${c.f(a)} → ${c.f(b)}  |  ${c.f(cc)} → X`, valor: inversa ? 'Inversa' : 'Directa' });
+		const divisor = inversa ? cc : a;
+		if (divisor === 0) {
+			notas.push(`${inversa ? 'C' : 'A'} no puede ser cero: no se puede dividir entre cero.`);
+			return { principal: { etiqueta: 'Resultado (X)', valor: '—' }, resumen: [], pasos, notas };
+		}
+		const x = inversa ? (a * b) / cc : (b * cc) / a;
+		pasos.push({
+			concepto: inversa ? 'X = (A × B) ÷ C' : 'X = (B × C) ÷ A',
+			formula: inversa ? `(${c.f(a)} × ${c.f(b)}) ÷ ${c.f(cc)}` : `(${c.f(b)} × ${c.f(cc)}) ÷ ${c.f(a)}`,
+			valor: c.f(x, 4),
+		});
+		return { principal: { etiqueta: 'Resultado (X)', valor: c.f(x) }, resumen: [], pasos, notas };
+	},
+
+	punto_equilibrio(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const fijos = num(v.costos_fijos);
+		const precio = num(v.precio_unitario);
+		const variable = num(v.costo_variable_unitario);
+		const mc = precio - variable;
+		pasos.push({ concepto: 'Margen de contribución unitario', formula: `${c.m(precio)} − ${c.m(variable)}`, valor: c.m(mc) });
+		if (mc <= 0) {
+			notas.push('El precio de venta debe ser mayor que el costo variable unitario; si no, cada venta aumenta la pérdida y no existe punto de equilibrio.');
+			return { principal: { etiqueta: 'Unidades de equilibrio', valor: 'No existe' }, resumen: [], pasos, notas };
+		}
+		const unidades = fijos / mc;
+		const ingresos = unidades * precio;
+		const razon = mc / precio;
+		pasos.push({ concepto: 'Unidades de equilibrio', formula: `${c.m(fijos)} ÷ ${c.m(mc)}`, valor: c.f(unidades) });
+		pasos.push({ concepto: 'Razón de contribución', formula: `${c.m(mc)} ÷ ${c.m(precio)}`, valor: c.pct(razon) });
+		pasos.push({ concepto: 'Ingresos de equilibrio', formula: `${c.f(unidades)} × ${c.m(precio)}`, valor: c.m(ingresos) });
+		const redondeo = Math.ceil(unidades - 1e-9);
+		if (redondeo !== unidades) notas.push(`En la práctica debes vender ${c.f(redondeo, 0)} unidades completas para cubrir todos los costos.`);
+		return {
+			principal: { etiqueta: 'Unidades de equilibrio', valor: c.f(redondeo, 0) },
+			resumen: [
+				{ etiqueta: 'Ingresos de equilibrio', valor: c.m(ingresos) },
+				{ etiqueta: 'Margen de contribución', valor: c.m(mc) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	roi(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const inversion = num(v.inversion_inicial);
+		const retorno = num(v.retorno_total);
+		const anios = num(v.anios);
+		const ganancia = retorno - inversion;
+		pasos.push({ concepto: 'Ganancia neta', formula: `${c.m(retorno)} − ${c.m(inversion)}`, valor: c.m(ganancia) });
+		if (inversion <= 0) {
+			notas.push('La inversión inicial debe ser mayor que cero.');
+			return { principal: { etiqueta: 'ROI', valor: '—' }, resumen: [], pasos, notas };
+		}
+		const roi = ganancia / inversion;
+		pasos.push({ concepto: 'ROI', formula: `${c.m(ganancia)} ÷ ${c.m(inversion)} × 100`, valor: c.pct(roi) });
+		const resumen = [{ etiqueta: 'Ganancia neta', valor: c.m(ganancia) }];
+		if (anios > 0 && retorno > 0) {
+			const anual = Math.pow(retorno / inversion, 1 / anios) - 1;
+			pasos.push({ concepto: 'ROI anualizado', formula: `(${c.m(retorno)} ÷ ${c.m(inversion)})^(1 ÷ ${c.n(anios)}) − 1`, valor: c.pct(anual) });
+			resumen.push({ etiqueta: 'ROI anualizado', valor: c.pct(anual) });
+		}
+		if (ganancia < 0) notas.push('El ROI es negativo: la inversión generó pérdidas.');
+		return { principal: { etiqueta: 'Retorno sobre la inversión (ROI)', valor: c.pct(roi) }, resumen, pasos, notas };
 	},
 };
 

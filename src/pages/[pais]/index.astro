@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../layouts/Layout.astro';
 import TarjetaCalculadora from '../../components/TarjetaCalculadora.astro';
-import { paises, CATEGORIAS } from '../../lib/datos';
+import { paises, CATEGORIAS, esRegion, tituloSeccion } from '../../lib/datos';
 import type { Pais } from '../../lib/tipos';
 
 export const getStaticPaths = (() =>
@@ -10,21 +10,28 @@ export const getStaticPaths = (() =>
 
 const { pais } = Astro.props as { pais: Pais };
 const { meta, calculadoras } = pais;
+const region = esRegion(pais);
 
-// Agrupa por categoría respetando el orden fijo y añadiendo cualquier categoría extra del JSON.
-const ordenCategorias = [
-	...CATEGORIAS,
-	...new Set(calculadoras.map((c) => c.categoria).filter((c) => !(CATEGORIAS as readonly string[]).includes(c))),
-];
-const grupos = ordenCategorias
-	.map((cat) => ({ cat, items: calculadoras.filter((c) => c.categoria === cat) }))
-	.filter((g) => g.items.length > 0);
+// Agrupa por categoría siguiendo el orden global de CATEGORIAS (incluye las categorías de todos los JSON).
+const grupos = CATEGORIAS.map((cat) => ({ cat, items: calculadoras.filter((c) => c.categoria === cat) })).filter(
+	(g) => g.items.length > 0,
+);
+const anclaCategoria = (cat: string) =>
+	cat.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '-');
 
-const titulo = `Calculadoras ${meta.pais} ${meta.anio_fiscal}: laborales y tributarias`;
-const descripcion = `${calculadoras.length} calculadoras gratuitas para ${meta.pais} actualizadas al ${meta.anio_fiscal}: ${calculadoras
+const listaEjemplos = calculadoras
 	.slice(0, 4)
-	.map((c) => c.titulo.replace(/ (Perú|\d{4}).*$/, ''))
-	.join(', ')} y más.`;
+	.map((c) => c.titulo.replace(/ (Perú|\d{4}|Online|con|:|\().*$/, ''))
+	.join(', ');
+const titulo = region
+	? `${tituloSeccion(pais)} gratis online`
+	: `${tituloSeccion(pais)}: laborales y tributarias`;
+const descripcion = region
+	? `${calculadoras.length} calculadoras gratuitas que funcionan con cualquier moneda: ${listaEjemplos} y más.`
+	: `${calculadoras.length} calculadoras gratuitas para ${meta.pais} actualizadas al ${meta.anio_fiscal}: ${listaEjemplos} y más.`;
+const intro =
+	meta.descripcion_seccion ??
+	`${calculadoras.length} calculadoras con los valores oficiales vigentes (${meta.moneda}). Cada una explica la fórmula, un ejemplo resuelto y las preguntas frecuentes.`;
 ---
 
 <Layout
@@ -47,14 +54,12 @@ const descripcion = `${calculadoras.length} calculadoras gratuitas para ${meta.p
 				<a href="/" class="hover:text-white">Inicio</a> <span aria-hidden="true">/</span> <span class="text-navy-100">{meta.pais}</span>
 			</nav>
 			<h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-				{meta.bandera} Calculadoras {meta.pais} {meta.anio_fiscal}
+				{meta.bandera} {tituloSeccion(pais)}
 			</h1>
-			<p class="mt-3 max-w-2xl text-navy-100">
-				{calculadoras.length} calculadoras con los valores oficiales vigentes ({meta.moneda}). Cada una explica la fórmula, un ejemplo resuelto y las preguntas frecuentes.
-			</p>
+			<p class="mt-3 max-w-2xl text-navy-100">{intro}</p>
 			<nav aria-label="Categorías" class="mt-6 flex flex-wrap gap-2">
 				{grupos.map((g) => (
-					<a href={`#${g.cat.toLowerCase()}`} class="rounded-full border border-navy-600 px-3 py-1 text-sm text-navy-100 hover:bg-navy-800">
+					<a href={`#${anclaCategoria(g.cat)}`} class="rounded-full border border-navy-600 px-3 py-1 text-sm text-navy-100 hover:bg-navy-800">
 						{g.cat} ({g.items.length})
 					</a>
 				))}
@@ -64,7 +69,7 @@ const descripcion = `${calculadoras.length} calculadoras gratuitas para ${meta.p
 
 	<main class="mx-auto max-w-6xl px-4">
 		{grupos.map((g) => (
-			<section id={g.cat.toLowerCase()} class="scroll-mt-20 pt-10">
+			<section id={anclaCategoria(g.cat)} class="scroll-mt-20 pt-10">
 				<h2 class="text-xl font-semibold text-navy-950">{g.cat}</h2>
 				<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{g.items.map((c) => <TarjetaCalculadora pais={pais} calc={c} />)}

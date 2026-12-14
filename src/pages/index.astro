@@ -9,18 +9,20 @@ const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 ---
 
 <Layout
-	title={`${SITIO.nombre}: calculadoras laborales y tributarias gratis`}
+	title={`${SITIO.nombre}: calculadoras laborales, tributarias y financieras gratis`}
 	description={SITIO.descripcion}
 	jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITIO.nombre, inLanguage: 'es' }]}
 >
 	<section class="bg-gradient-to-b from-navy-900 to-navy-800 text-white">
 		<div class="mx-auto max-w-6xl px-4 pb-24 pt-12 sm:pt-16">
-			<p class="text-sm font-medium uppercase tracking-wider text-navy-300">{total} calculadoras · {paises.length} {paises.length === 1 ? 'país' : 'países'}</p>
+			<p class="text-sm font-medium uppercase tracking-wider text-navy-300">
+				{total} calculadoras · {paises.map((p) => `${p.meta.bandera ?? ''} ${p.meta.pais}`.trim()).join(' · ')}
+			</p>
 			<h1 class="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">
-				Calcula sueldos, beneficios e impuestos en segundos
+				Calcula sueldos, impuestos, préstamos y más en segundos
 			</h1>
 			<p class="mt-4 max-w-xl text-navy-100">
-				Herramientas gratuitas actualizadas con los valores oficiales de cada país, con la fórmula explicada paso a paso.
+				Herramientas gratuitas con los valores oficiales de cada país y calculadoras financieras universales, con la fórmula explicada paso a paso.
 			</p>
 		</div>
 	</section>

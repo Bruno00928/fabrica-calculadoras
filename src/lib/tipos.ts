@@ -29,7 +29,16 @@ export interface Calculadora {
 }
 
 export interface MetaPais {
+	/** Nombre visible del país o región (p. ej. "Perú", "Global"). */
 	pais: string;
+	/** Código del país o región; coincide con el nombre del archivo JSON. */
+	codigo?: string;
+	/** "pais" (por defecto) usa valores oficiales de un país; "region" agrupa calculadoras universales. */
+	tipo?: 'pais' | 'region';
+	/** Título de la sección (por defecto: "Calculadoras {pais} {anio_fiscal}"). */
+	titulo_seccion?: string;
+	/** Texto introductorio de la sección del país o región. */
+	descripcion_seccion?: string;
 	moneda: string;
 	simbolo_moneda: string;
 	anio_fiscal: number;

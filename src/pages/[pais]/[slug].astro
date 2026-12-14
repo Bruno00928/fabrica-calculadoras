@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../layouts/Layout.astro';
 import CalculadoraInteractiva from '../../components/CalculadoraInteractiva.astro';
-import { paises, calculadorasRelacionadas, urlCalculadora, urlPais } from '../../lib/datos';
+import { paises, calculadorasRelacionadas, urlCalculadora, urlPais, esRegion } from '../../lib/datos';
 import type { Calculadora, Pais } from '../../lib/tipos';
 
 export const getStaticPaths = (() =>
@@ -82,7 +82,9 @@ const jsonLd = [
 					<p class="leading-relaxed">{calc.formula_texto}</p>
 				</div>
 				<p class="mt-3 text-sm text-slate-500">
-					Valores vigentes {pais.meta.anio_fiscal} en {pais.meta.pais}, expresados en {pais.meta.moneda} ({pais.meta.simbolo_moneda}).
+					{esRegion(pais)
+						? `Fórmula universal: funciona con cualquier moneda. Los ejemplos usan el símbolo ${pais.meta.simbolo_moneda} solo como referencia.`
+						: `Valores vigentes ${pais.meta.anio_fiscal} en ${pais.meta.pais}, expresados en ${pais.meta.moneda} (${pais.meta.simbolo_moneda}).`}
 				</p>
 			</section>
 
@@ -119,7 +121,7 @@ const jsonLd = [
 
 			{relacionadas.length > 0 && (
 				<section aria-labelledby="otras">
-					<h2 id="otras" class="text-xl font-semibold text-navy-950 sm:text-2xl">Otras calculadoras en {pais.meta.pais}</h2>
+					<h2 id="otras" class="text-xl font-semibold text-navy-950 sm:text-2xl">{esRegion(pais) ? `Otras calculadoras ${pais.meta.pais.toLowerCase()}es` : `Otras calculadoras en ${pais.meta.pais}`}</h2>
 					<ul class="mt-4 grid gap-3 sm:grid-cols-2">
 						{relacionadas.map((r) => (
 							<li>
@@ -137,7 +139,7 @@ const jsonLd = [
 						))}
 					</ul>
 					<a href={urlPais(pais)} class="mt-4 inline-block text-sm font-medium text-navy-600 hover:text-navy-800">
-						Ver las {pais.calculadoras.length} calculadoras de {pais.meta.pais} →
+						Ver las {pais.calculadoras.length} calculadoras {esRegion(pais) ? `${pais.meta.pais.toLowerCase()}es` : `de ${pais.meta.pais}`} →
 					</a>
 				</section>
 			)}

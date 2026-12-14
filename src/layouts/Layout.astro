@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITIO } from '../lib/sitio';
-import { paises, urlPais } from '../lib/datos';
+import { paises, urlPais, tituloSeccion } from '../lib/datos';
 
 interface Props {
 	title: string;
@@ -77,10 +77,10 @@ const enlacesLegales = [
 					<p class="mt-2 max-w-sm">{SITIO.descripcion}</p>
 				</div>
 				<div>
-					<p class="font-medium text-slate-700">Países</p>
+					<p class="font-medium text-slate-700">Países y regiones</p>
 					<ul class="mt-2 space-y-1.5">
 						{paises.map((p) => (
-							<li><a href={urlPais(p)} class="hover:text-navy-700">Calculadoras {p.meta.pais} {p.meta.anio_fiscal}</a></li>
+							<li><a href={urlPais(p)} class="hover:text-navy-700">{tituloSeccion(p)}</a></li>
 						))}
 					</ul>
 				</div>
