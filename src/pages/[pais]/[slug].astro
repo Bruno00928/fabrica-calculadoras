@@ -119,30 +119,34 @@ const jsonLd = [
 				</section>
 			)}
 
-			{relacionadas.length > 0 && (
-				<section aria-labelledby="otras">
-					<h2 id="otras" class="text-xl font-semibold text-navy-950 sm:text-2xl">{esRegion(pais) ? `Otras calculadoras ${pais.meta.pais.toLowerCase()}es` : `Otras calculadoras en ${pais.meta.pais}`}</h2>
-					<ul class="mt-4 grid gap-3 sm:grid-cols-2">
-						{relacionadas.map((r) => (
-							<li>
-								<a
-									href={urlCalculadora(pais, r)}
-									class="group flex h-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-navy-300 hover:shadow-md"
-								>
-									<span>
-										<span class="block text-xs font-medium text-navy-600">{r.categoria}</span>
-										<span class="mt-0.5 block font-medium text-navy-950">{r.titulo}</span>
-									</span>
-									<span class="text-navy-400 transition group-hover:translate-x-0.5" aria-hidden="true">→</span>
-								</a>
-							</li>
-						))}
-					</ul>
-					<a href={urlPais(pais)} class="mt-4 inline-block text-sm font-medium text-navy-600 hover:text-navy-800">
-						Ver las {pais.calculadoras.length} calculadoras {esRegion(pais) ? `${pais.meta.pais.toLowerCase()}es` : `de ${pais.meta.pais}`} →
-					</a>
-				</section>
-			)}
 		</article>
+
+		{relacionadas.length > 0 && (
+			<section aria-labelledby="relacionadas" class="mt-14 border-t border-slate-200 pt-10">
+				<div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+					<h2 id="relacionadas" class="text-xl font-semibold text-navy-950 sm:text-2xl">Calculadoras relacionadas</h2>
+					<a href={urlPais(pais)} class="text-sm font-medium text-navy-600 hover:text-navy-800">
+						Ver las {pais.calculadoras.length} {esRegion(pais) ? 'calculadoras globales' : `de ${pais.meta.pais}`} →
+					</a>
+				</div>
+				<ul class="mt-4 grid gap-3 sm:grid-cols-2">
+					{relacionadas.map((r) => (
+						<li>
+							<a
+								href={urlCalculadora(pais, r)}
+								class="group flex h-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-navy-300 hover:shadow-md"
+							>
+								<span class="min-w-0 flex-1">
+									<span class="inline-block rounded-full bg-navy-50 px-2 py-0.5 text-[11px] font-semibold text-navy-700">{r.categoria}</span>
+									<span class="mt-1.5 block font-semibold leading-snug text-navy-950 group-hover:text-navy-700">{r.titulo}</span>
+									<span class="mt-1 block truncate text-sm text-slate-500" title={r.meta_description}>{r.meta_description}</span>
+								</span>
+								<span class="shrink-0 text-navy-400 transition group-hover:translate-x-0.5" aria-hidden="true">→</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)}
 	</main>
 </Layout>
