@@ -41,6 +41,8 @@ export interface MetaPais {
 	descripcion_seccion?: string;
 	moneda: string;
 	simbolo_moneda: string;
+	/** true si el símbolo va detrás del importe (por ejemplo, "1.234,00 €"). */
+	simbolo_despues?: boolean;
 	anio_fiscal: number;
 	locale?: string;
 	bandera?: string;

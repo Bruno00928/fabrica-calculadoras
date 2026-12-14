@@ -50,6 +50,23 @@ Esta es una **plataforma web multipaís de calculadoras SEO programáticas en es
 - `imss_cuotas_obreras` e `imss_tope_sbc_umas`: cuota obrera del IMSS estimada sobre el SBC con el factor de integración mínimo.
 - Exenciones expresadas en UMA: `aguinaldo_exento_umas` (30) y `prima_vacacional_exenta_umas` (15). Prima de antigüedad: 12 días por año, con el salario topado a `prima_antiguedad_tope_salarios_minimos`.
 
+## Parámetros de España (`src/data/espana.json`)
+
+- Los `tipo_calculo` de España llevan el prefijo `es_`.
+- Formato: `meta.locale: "es-ES"` y `meta.simbolo_despues: true` hacen que los importes salgan como "1.234,56 €". El motor agrupa siempre los miles (`useGrouping: 'always'`), así que con `es-ES` también se agrupan los números de 4 cifras.
+- Valores anuales con el año en el nombre: `smi_mensual_2026` (14 pagas), `smi_anual_2026`, `iprem_mensual_2026` y `base_maxima_cotizacion_mensual_2026`.
+- `ss_trabajador`: tipos de cotización del trabajador (contingencias comunes, desempleo, formación profesional, MEI). La tasa total es la suma de todos.
+- IRPF (retención estimada, auxiliar `retencionIrpfEs`):
+  - `irpf_escala_general`: escala estatal + autonómica de referencia, con `hasta: null` en el último tramo.
+  - Mínimos: `irpf_minimo_personal` e `irpf_minimo_descendientes`.
+  - `irpf_otros_gastos_deducibles`.
+  - `irpf_reduccion_rendimientos_trabajo`: umbrales y pendientes del artículo 20 de la LIRPF.
+  - Los salarios iguales o inferiores a `smi_anual_<año>` no tienen retención.
+- `despido_tipos`: días por año y tope en mensualidades de cada tipo de extinción (`null` = sin tope).
+- `desempleo`: porcentajes (70 % y 60 %), topes en múltiplos del IPREM (los topes usan IPREM × 14 ÷ 12) y `escala_duracion`.
+- `autonomos`: `tabla_tramos` (15 tramos con `hasta` y `base_minima`), `tipos` (su suma es el tipo total), deducción de gastos genéricos y tarifa plana.
+- `iva_tipos` y `paga_extra_periodos_meses` son objetos indexados por la opción del `select`.
+
 ## SEO técnico
 
 - `site` en `astro.config.mjs` define el dominio de las URL canónicas, del sitemap (`@astrojs/sitemap`) y de `robots.txt` (`src/pages/robots.txt.ts`).

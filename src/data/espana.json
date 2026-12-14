@@ -1,0 +1,431 @@
+{
+  "meta": {
+    "pais": "España",
+    "codigo": "espana",
+    "tipo": "pais",
+    "moneda": "EUR",
+    "simbolo_moneda": "€",
+    "simbolo_despues": true,
+    "anio_fiscal": 2026,
+    "locale": "es-ES",
+    "bandera": "🇪🇸",
+    "version": "1.0.0"
+  },
+  "parametros_globales": {
+    "smi_mensual_2026": 1221,
+    "smi_anual_2026": 17094,
+    "smi_diario_2026": 40.7,
+    "iprem_mensual_2026": 600,
+    "iprem_anual_12_pagas_2026": 7200,
+    "iprem_anual_14_pagas_2026": 8400,
+    "base_maxima_cotizacion_mensual_2026": 5101.2,
+    "pagas_ordinarias_anuales": 14,
+    "pagas_extra_anuales": 2,
+    "dias_anio": 365,
+    "dias_mes_salario": 30,
+    "vacaciones_dias_naturales_anuales": 30,
+    "ss_trabajador": {
+      "contingencias_comunes": 0.047,
+      "desempleo": 0.0155,
+      "formacion_profesional": 0.001,
+      "mei": 0.0015
+    },
+    "irpf_escala_general": [
+      { "hasta": 12450, "tasa": 0.19 },
+      { "hasta": 20200, "tasa": 0.24 },
+      { "hasta": 35200, "tasa": 0.3 },
+      { "hasta": 60000, "tasa": 0.37 },
+      { "hasta": 300000, "tasa": 0.45 },
+      { "hasta": null, "tasa": 0.47 }
+    ],
+    "irpf_minimo_personal": 5550,
+    "irpf_minimo_descendientes": [2400, 2700, 4000, 4500],
+    "irpf_otros_gastos_deducibles": 2000,
+    "irpf_reduccion_rendimientos_trabajo": {
+      "importe_maximo": 7302,
+      "umbral_1": 14852,
+      "pendiente_1": 1.75,
+      "umbral_2": 17673.52,
+      "importe_2": 2364.34,
+      "pendiente_2": 1.14,
+      "umbral_3": 19747.5
+    },
+    "iva_tipos": {
+      "general": 0.21,
+      "reducido": 0.1,
+      "superreducido": 0.04
+    },
+    "despido_tipos": {
+      "improcedente": { "dias_por_anio": 33, "tope_mensualidades": 24 },
+      "objetivo": { "dias_por_anio": 20, "tope_mensualidades": 12 },
+      "fin_temporal": { "dias_por_anio": 12, "tope_mensualidades": null }
+    },
+    "desempleo": {
+      "porcentaje_primeros_dias": 0.7,
+      "dias_porcentaje_inicial": 180,
+      "porcentaje_resto": 0.6,
+      "tope_minimo_sin_hijos": 0.8,
+      "tope_minimo_con_hijos": 1.07,
+      "tope_maximo_sin_hijos": 1.75,
+      "tope_maximo_un_hijo": 2,
+      "tope_maximo_dos_hijos": 2.25,
+      "escala_duracion": [
+        { "dias_cotizados_desde": 360, "dias_prestacion": 120 },
+        { "dias_cotizados_desde": 540, "dias_prestacion": 180 },
+        { "dias_cotizados_desde": 720, "dias_prestacion": 240 },
+        { "dias_cotizados_desde": 900, "dias_prestacion": 300 },
+        { "dias_cotizados_desde": 1080, "dias_prestacion": 360 },
+        { "dias_cotizados_desde": 1260, "dias_prestacion": 420 },
+        { "dias_cotizados_desde": 1440, "dias_prestacion": 480 },
+        { "dias_cotizados_desde": 1620, "dias_prestacion": 540 },
+        { "dias_cotizados_desde": 1800, "dias_prestacion": 600 },
+        { "dias_cotizados_desde": 1980, "dias_prestacion": 660 },
+        { "dias_cotizados_desde": 2160, "dias_prestacion": 720 }
+      ]
+    },
+    "paga_extra_periodos_meses": {
+      "semestral": 6,
+      "anual": 12
+    },
+    "autonomos": {
+      "deduccion_gastos_genericos": 0.07,
+      "tarifa_plana_cuota": 80,
+      "tarifa_plana_meses": 12,
+      "tipos": {
+        "contingencias_comunes": 0.283,
+        "contingencias_profesionales": 0.013,
+        "cese_actividad": 0.009,
+        "formacion_profesional": 0.001,
+        "mei": 0.009
+      },
+      "tabla_tramos": [
+        { "tramo": "Tabla reducida 1", "hasta": 670, "base_minima": 653.59 },
+        { "tramo": "Tabla reducida 2", "hasta": 900, "base_minima": 718.95 },
+        { "tramo": "Tabla reducida 3", "hasta": 1166.7, "base_minima": 849.67 },
+        { "tramo": "Tabla general 1", "hasta": 1300, "base_minima": 950.98 },
+        { "tramo": "Tabla general 2", "hasta": 1500, "base_minima": 960.78 },
+        { "tramo": "Tabla general 3", "hasta": 1700, "base_minima": 960.78 },
+        { "tramo": "Tabla general 4", "hasta": 1850, "base_minima": 1143.79 },
+        { "tramo": "Tabla general 5", "hasta": 2030, "base_minima": 1209.15 },
+        { "tramo": "Tabla general 6", "hasta": 2330, "base_minima": 1274.51 },
+        { "tramo": "Tabla general 7", "hasta": 2760, "base_minima": 1356.21 },
+        { "tramo": "Tabla general 8", "hasta": 3190, "base_minima": 1437.91 },
+        { "tramo": "Tabla general 9", "hasta": 3620, "base_minima": 1519.62 },
+        { "tramo": "Tabla general 10", "hasta": 4050, "base_minima": 1601.32 },
+        { "tramo": "Tabla general 11", "hasta": 6000, "base_minima": 1732.03 },
+        { "tramo": "Tabla general 12", "hasta": null, "base_minima": 1928.1 }
+      ]
+    }
+  },
+  "etiquetas_opciones": {
+    "12": "12 pagas (extras prorrateadas)",
+    "14": "14 pagas (2 pagas extra)",
+    "improcedente": "Despido improcedente (33 días por año, máx. 24 mensualidades)",
+    "objetivo": "Despido objetivo o procedente (20 días por año, máx. 12 mensualidades)",
+    "fin_temporal": "Fin de contrato temporal (12 días por año)",
+    "anadir_iva": "Añadir IVA a una base imponible",
+    "desglosar_iva": "Desglosar el IVA de un precio con IVA incluido",
+    "general": "General (21 %)",
+    "reducido": "Reducido (10 %)",
+    "superreducido": "Superreducido (4 %)",
+    "semestral": "Semestral (paga de junio o diciembre)",
+    "anual": "Anual (devengo de 12 meses)",
+    "fijo": "Tipo fijo",
+    "variable": "Variable (Euríbor + diferencial)"
+  },
+  "calculadoras": [
+    {
+      "slug": "calculadora-sueldo-neto-espana",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Sueldo Neto España 2026",
+      "h1": "Calculadora de Sueldo Neto 2026: de bruto a neto con IRPF y Seguridad Social",
+      "meta_description": "Calcula tu sueldo neto en España 2026 a partir del bruto anual: cotizaciones a la Seguridad Social, retención estimada de IRPF y neto mensual en 12 o 14 pagas.",
+      "tipo_calculo": "es_sueldo_neto",
+      "inputs": [
+        { "id": "salario_bruto_anual", "label": "Salario bruto anual (€)", "type": "number", "default": 30000, "min": 0 },
+        { "id": "pagas", "label": "Número de pagas", "type": "select", "options": ["14", "12"], "default": "14" },
+        { "id": "hijos", "label": "Hijos menores de 25 años a cargo", "type": "number", "default": 0, "min": 0, "max": 10 }
+      ],
+      "formula_texto": "Seguridad Social = Bruto × 6,50 % (4,70 % contingencias comunes + 1,55 % desempleo + 0,10 % formación + 0,15 % MEI), hasta la base máxima. Rendimiento neto = Bruto − Seguridad Social. Base = Rendimiento neto − Reducción por rendimientos del trabajo − 2.000 € de otros gastos. IRPF = Escala(Base) − Escala(Mínimo personal y familiar). Neto mensual = (Bruto − Seguridad Social − IRPF) ÷ Número de pagas.",
+      "ejemplo": {
+        "escenario": "Persona sin hijos con un salario bruto anual de 30.000 € en 14 pagas.",
+        "resultado": "Seguridad Social: 1.950,00 € (6,5 %). Base de retención: 28.050,00 € − 2.000,00 € = 26.050,00 €. IRPF: 5.980,50 € − 1.054,50 € = 4.926,00 € (tipo 16,42 %). Neto anual: 23.124,00 €, es decir, 1.651,71 € netos al mes en 14 pagas (1.927,00 € en 12 pagas)."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuánto es 30.000 euros brutos en neto al mes en 2026?",
+          "respuesta": "Para una persona sin hijos, unos 1.652 € netos al mes en 14 pagas o unos 1.927 € en 12 pagas, con la escala de referencia. El importe exacto depende de tu comunidad autónoma y tu situación familiar."
+        },
+        {
+          "pregunta": "¿Qué me descuentan de la nómina en España?",
+          "respuesta": "Las cotizaciones del trabajador a la Seguridad Social (6,50 % en un contrato indefinido: contingencias comunes, desempleo, formación profesional y MEI) y la retención a cuenta del IRPF, que depende de tu salario y tus circunstancias personales."
+        },
+        {
+          "pregunta": "¿Es mejor cobrar en 12 o en 14 pagas?",
+          "respuesta": "El sueldo anual neto es el mismo. Con 14 pagas cobras menos cada mes y recibes dos pagas extra (normalmente en junio y diciembre); con 12 pagas las extras se reparten en cada nómina."
+        },
+        {
+          "pregunta": "¿Cómo afectan los hijos a la retención de IRPF?",
+          "respuesta": "Cada hijo menor de 25 años que conviva contigo aumenta el mínimo familiar (2.400 € el primero, 2.700 € el segundo, 4.000 € el tercero y 4.500 € los siguientes), lo que reduce la retención. Si el otro progenitor también lo aplica, el mínimo se reparte a partes iguales."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-finiquito-espana",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Finiquito España 2026",
+      "h1": "Calculadora de Finiquito 2026: días trabajados, vacaciones y pagas extra",
+      "meta_description": "Calcula tu finiquito en España 2026: salario de los días trabajados del mes, vacaciones no disfrutadas y parte proporcional de las pagas extra no prorrateadas.",
+      "tipo_calculo": "es_finiquito",
+      "inputs": [
+        { "id": "salario_bruto_mensual", "label": "Salario bruto mensual (sin pagas extra) (€)", "type": "number", "default": 1800, "min": 0 },
+        { "id": "dias_trabajados_mes", "label": "Días trabajados del mes en curso", "type": "number", "default": 15, "min": 0, "max": 31 },
+        { "id": "dias_vacaciones", "label": "Días de vacaciones devengados y no disfrutados", "type": "number", "default": 8, "min": 0 },
+        { "id": "meses_paga_extra", "label": "Meses transcurridos desde la última paga extra cobrada (0-6)", "type": "number", "default": 4, "min": 0, "max": 6 },
+        { "id": "pagas_prorrateadas", "label": "¿Cobras las pagas extra prorrateadas cada mes?", "type": "boolean", "default": false }
+      ],
+      "formula_texto": "Salario diario = Salario mensual ÷ 30. Finiquito = Salario diario × Días trabajados del mes + Salario diario × Días de vacaciones no disfrutadas + Salario mensual × Meses desde la última paga extra × (2 pagas ÷ 12), salvo que las pagas estén prorrateadas.",
+      "ejemplo": {
+        "escenario": "Baja voluntaria con un salario de 1.800 € brutos al mes (60 € diarios), 15 días trabajados del mes, 8 días de vacaciones pendientes y 4 meses desde la última paga extra, sin prorratear.",
+        "resultado": "Días trabajados: 60 € × 15 = 900,00 €. Vacaciones: 60 € × 8 = 480,00 €. Pagas extra: 1.800 € × 4 × 2/12 = 1.200,00 €. Total bruto del finiquito: 2.580,00 €."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué diferencia hay entre finiquito e indemnización?",
+          "respuesta": "El finiquito liquida lo que ya has generado (salario del mes, vacaciones no disfrutadas y pagas extra pendientes) y se cobra siempre. La indemnización compensa la pérdida del empleo y solo procede en ciertos despidos o al terminar contratos temporales."
+        },
+        {
+          "pregunta": "¿Me corresponde finiquito si pido la baja voluntaria?",
+          "respuesta": "Sí. Aunque dejes la empresa por voluntad propia, la empresa debe pagarte el finiquito. Ten en cuenta que, si no respetas el preaviso del convenio, pueden descontarte los días de preaviso no cumplidos."
+        },
+        {
+          "pregunta": "¿Cómo se calculan las vacaciones no disfrutadas en el finiquito?",
+          "respuesta": "Se generan 2,5 días naturales por mes trabajado (30 días al año). Los días devengados y no disfrutados se pagan al valor del salario diario. Las vacaciones solo se pueden compensar en dinero al terminar la relación laboral."
+        },
+        {
+          "pregunta": "¿Puedo firmar el finiquito como «no conforme»?",
+          "respuesta": "Sí. Escribe «no conforme» o «recibí, no conforme» junto a tu firma si no estás de acuerdo con las cantidades. Así conservas el derecho a reclamar las diferencias; tienes un año para hacerlo."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-indemnizacion-despido-espana",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Indemnización por Despido España 2026",
+      "h1": "Calculadora de Indemnización por Despido 2026: improcedente, objetivo o fin de contrato",
+      "meta_description": "Calcula tu indemnización por despido en España: improcedente (33 días por año, máx. 24 mensualidades), objetivo (20 días, máx. 12) o fin de contrato temporal (12 días).",
+      "tipo_calculo": "es_indemnizacion_despido",
+      "inputs": [
+        { "id": "salario_bruto_anual", "label": "Salario bruto anual, con pagas extra (€)", "type": "number", "default": 30000, "min": 0 },
+        { "id": "anios_antiguedad", "label": "Años de antigüedad (puedes usar decimales, ej. 5,5)", "type": "number", "default": 5, "min": 0 },
+        { "id": "tipo_despido", "label": "Tipo de despido o extinción", "type": "select", "options": ["improcedente", "objetivo", "fin_temporal"], "default": "improcedente" }
+      ],
+      "formula_texto": "Salario diario regulador = Salario bruto anual ÷ 365. Indemnización = Salario diario × Días por año × Años de antigüedad, con un tope de 24 mensualidades en el despido improcedente y de 12 en el objetivo. El fin de contrato temporal indemniza 12 días por año, sin tope.",
+      "ejemplo": {
+        "escenario": "Despido improcedente con un salario bruto anual de 30.000 € y 5 años de antigüedad.",
+        "resultado": "Salario diario: 30.000 € ÷ 365 = 82,19 €. Días: 33 × 5 = 165. Indemnización: 13.561,64 € (no alcanza el tope de 24 mensualidades, 60.000,00 €). Si fuera un despido objetivo serían 8.219,18 € y por fin de contrato temporal, 4.931,51 €."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuántos días por año me corresponden si me despiden?",
+          "respuesta": "En el despido improcedente, 33 días de salario por año trabajado con un máximo de 24 mensualidades. En el despido objetivo, 20 días por año con un máximo de 12 mensualidades. En el despido disciplinario declarado procedente no hay indemnización."
+        },
+        {
+          "pregunta": "¿Cómo se calcula el salario diario para la indemnización?",
+          "respuesta": "Se divide el salario bruto anual (incluidas las pagas extra y los complementos salariales fijos) entre 365. Por eso es importante usar el bruto anual completo y no el sueldo mensual."
+        },
+        {
+          "pregunta": "¿La indemnización por despido paga IRPF?",
+          "respuesta": "No, hasta la cuantía obligatoria fijada por el Estatuto de los Trabajadores y con un límite de 180.000 €. Lo que supere la indemnización legal (por ejemplo, una mejora pactada) sí tributa."
+        },
+        {
+          "pregunta": "¿Qué pasa si mi contrato es anterior a la reforma de 2012?",
+          "respuesta": "El tiempo trabajado antes del 12 de febrero de 2012 se indemniza a 45 días por año y el posterior a 33 días, con un tope general de 720 días de salario (salvo que antes de 2012 ya se superara, con un máximo de 42 mensualidades)."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-paro-espana",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Paro España 2026 (Prestación por Desempleo)",
+      "h1": "Calculadora del Paro 2026: cuánto cobrarás y durante cuánto tiempo",
+      "meta_description": "Calcula tu prestación por desempleo 2026: duración según los días cotizados, 70 % de la base reguladora los primeros 180 días y 60 % después, con topes por IPREM.",
+      "tipo_calculo": "es_paro",
+      "inputs": [
+        { "id": "base_reguladora_diaria", "label": "Base reguladora diaria (media de tus bases de cotización de los últimos 180 días) (€)", "type": "number", "default": 50, "min": 0 },
+        { "id": "dias_cotizados", "label": "Días cotizados en los últimos 6 años", "type": "number", "default": 1080, "min": 0, "max": 2190 },
+        { "id": "hijos", "label": "Hijos a cargo (menores de 26 años)", "type": "number", "default": 0, "min": 0, "max": 10 }
+      ],
+      "formula_texto": "Duración: según la escala oficial (por ejemplo, de 360 a 539 días cotizados dan 120 días de paro y 2.160 o más dan 720). Importe mensual = Base reguladora diaria × 30 × 70 % durante los primeros 180 días y × 60 % a partir del día 181. Topes: mínimo del 80 % (sin hijos) o 107 % (con hijos) y máximo del 175 %, 200 % o 225 % del IPREM incrementado en 1/6 (600 € × 14 ÷ 12 = 700 €).",
+      "ejemplo": {
+        "escenario": "Persona sin hijos con una base reguladora de 50 € diarios y 1.080 días cotizados en los últimos 6 años.",
+        "resultado": "Le corresponden 360 días de paro. Primeros 180 días: 50 € × 30 × 70 % = 1.050,00 € al mes. Desde el día 181: 50 € × 30 × 60 % = 900,00 € al mes. Ambos importes están entre el mínimo (560,00 €) y el máximo (1.225,00 €). Total bruto estimado: 11.700,00 €."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuánto paro me corresponde si he trabajado 1 año?",
+          "respuesta": "Con 360 días cotizados en los últimos 6 años tienes derecho a 120 días (4 meses) de prestación contributiva. Cada 180 días cotizados más suman 60 días de paro, hasta un máximo de 720 días con 2.160 días cotizados."
+        },
+        {
+          "pregunta": "¿Cuál es el paro máximo y mínimo en 2026?",
+          "respuesta": "Con el IPREM de 600 €, el máximo es de 1.225 € al mes sin hijos, 1.400 € con un hijo y 1.575 € con dos o más hijos. El mínimo es de 560 € sin hijos y 749 € con hijos."
+        },
+        {
+          "pregunta": "¿Cómo calculo mi base reguladora?",
+          "respuesta": "Suma tus bases de cotización por desempleo de los últimos 180 días (sin horas extra) y divide el resultado entre 180. La base de cotización aparece en tus nóminas como «base de contingencias profesionales» o «base de desempleo»."
+        },
+        {
+          "pregunta": "¿Cuándo tengo que pedir el paro?",
+          "respuesta": "Tienes 15 días hábiles desde el día siguiente al fin de la relación laboral (o de las vacaciones no disfrutadas) para inscribirte como demandante de empleo y solicitar la prestación en el SEPE. Si la pides tarde, pierdes los días de retraso."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-iva-espana",
+      "categoria": "Tributario",
+      "titulo": "Calculadora de IVA España 2026 (21 %, 10 % y 4 %)",
+      "h1": "Calculadora de IVA 2026: añadir o quitar el IVA al 21 %, 10 % o 4 %",
+      "meta_description": "Calcula el IVA en España: añade el IVA a una base imponible o desglosa el IVA incluido en un precio, con el tipo general (21 %), reducido (10 %) o superreducido (4 %).",
+      "tipo_calculo": "es_iva",
+      "inputs": [
+        { "id": "modo", "label": "¿Qué quieres calcular?", "type": "select", "options": ["anadir_iva", "desglosar_iva"], "default": "anadir_iva" },
+        { "id": "tipo_iva", "label": "Tipo de IVA", "type": "select", "options": ["general", "reducido", "superreducido"], "default": "general" },
+        { "id": "importe", "label": "Importe (€)", "type": "number", "default": 100, "min": 0 }
+      ],
+      "formula_texto": "Añadir IVA: Cuota = Base imponible × Tipo; Total = Base + Cuota. Desglosar IVA: Base imponible = Total ÷ (1 + Tipo); Cuota = Total − Base imponible.",
+      "ejemplo": {
+        "escenario": "Añadir el IVA general a una base imponible de 100 € y desglosar un precio final de 121 €.",
+        "resultado": "Añadir: IVA 21,00 € y total 121,00 €. Desglosar: 121 € ÷ 1,21 = 100,00 € de base imponible y 21,00 € de IVA."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cómo se quita el IVA del 21 % a un precio?",
+          "respuesta": "Divide el precio con IVA entre 1,21 para obtener la base imponible; la diferencia es el IVA. Por ejemplo, 121 € ÷ 1,21 = 100 € de base y 21 € de IVA. Restar directamente el 21 % del precio da un resultado incorrecto."
+        },
+        {
+          "pregunta": "¿Qué productos tienen IVA reducido del 10 %?",
+          "respuesta": "Entre otros, la hostelería y restauración, el transporte de viajeros, la mayoría de alimentos no básicos, la vivienda nueva, las gafas y lentillas y algunas obras de renovación de vivienda."
+        },
+        {
+          "pregunta": "¿Qué productos tienen IVA superreducido del 4 %?",
+          "respuesta": "Los alimentos de primera necesidad (pan, leche, huevos, frutas, verduras, legumbres, quesos), los libros, periódicos y revistas, los medicamentos de uso humano y las viviendas de protección oficial de régimen especial."
+        },
+        {
+          "pregunta": "¿Se aplica el IVA en Canarias, Ceuta y Melilla?",
+          "respuesta": "No. En Canarias se aplica el IGIC (tipo general del 7 %) y en Ceuta y Melilla el IPSI. Esta calculadora usa los tipos de IVA de la Península y Baleares."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-paga-extra-espana",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Paga Extra España 2026",
+      "h1": "Calculadora de Paga Extra 2026: importe bruto y neto de tu paga de junio o Navidad",
+      "meta_description": "Calcula tu paga extra 2026 en España: importe bruto proporcional a los meses trabajados y estimación neta tras cotizaciones a la Seguridad Social y retención de IRPF.",
+      "tipo_calculo": "es_paga_extra",
+      "inputs": [
+        { "id": "salario_bruto_mensual", "label": "Salario bruto mensual (€)", "type": "number", "default": 2000, "min": 0 },
+        { "id": "periodo_devengo", "label": "Periodo de devengo de la paga", "type": "select", "options": ["semestral", "anual"], "default": "semestral" },
+        { "id": "meses_devengados", "label": "Meses trabajados en el periodo de devengo (1-6 o 1-12)", "type": "number", "default": 6, "min": 0, "max": 12 },
+        { "id": "hijos", "label": "Hijos menores de 25 años a cargo", "type": "number", "default": 0, "min": 0, "max": 10 }
+      ],
+      "formula_texto": "Paga extra bruta = Salario mensual × (Meses devengados ÷ Meses del periodo). Neto estimado = Bruto − Seguridad Social (6,50 %) − IRPF, con el tipo de retención calculado sobre el salario anual en 14 pagas.",
+      "ejemplo": {
+        "escenario": "Paga extra de diciembre completa (6 de 6 meses) con un salario de 2.000 € brutos al mes en 14 pagas, sin hijos.",
+        "resultado": "Paga bruta: 2.000,00 €. Seguridad Social: 130,00 €. IRPF al 15,59 % (calculado sobre 28.000,00 € anuales): 311,80 €. Paga extra neta estimada: 1.558,20 €."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuándo se cobran las pagas extra en España?",
+          "respuesta": "La ley garantiza dos pagas extraordinarias al año: una en Navidad y otra en la fecha que fije el convenio, normalmente en junio o julio. El convenio también puede prorratearlas en las 12 nóminas."
+        },
+        {
+          "pregunta": "¿Cuánto es la paga extra si llevo pocos meses trabajando?",
+          "respuesta": "La parte proporcional a los meses trabajados en su periodo de devengo. Por ejemplo, si la paga de diciembre se devenga de julio a diciembre y empezaste en octubre, cobrarás 3/6 de la paga."
+        },
+        {
+          "pregunta": "¿Por qué la paga extra tiene más IRPF?",
+          "respuesta": "No tiene un tipo distinto: se aplica el mismo porcentaje de retención que a tu nómina. A veces parece mayor porque coincide con una regularización del tipo de IRPF o porque se suma a la nómina del mes."
+        },
+        {
+          "pregunta": "¿La paga extra cotiza a la Seguridad Social?",
+          "respuesta": "Sí. Las pagas extra se prorratean en las bases de cotización de cada mes, así que en la práctica la cotización se reparte a lo largo del año. Esta calculadora la aplica al importe de la paga para estimar su valor neto."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-cuota-autonomos-espana",
+      "categoria": "Tributario",
+      "titulo": "Calculadora de Cuota de Autónomos 2026",
+      "h1": "Calculadora de Cuota de Autónomos 2026 por ingresos reales",
+      "meta_description": "Calcula tu cuota de autónomos 2026 según tus rendimientos netos: tramo de la tabla de cotización por ingresos reales, base mínima, cuota mensual y tarifa plana.",
+      "tipo_calculo": "es_cuota_autonomos",
+      "inputs": [
+        { "id": "rendimientos_netos_mensuales", "label": "Rendimientos netos mensuales estimados (ingresos − gastos) (€)", "type": "number", "default": 1500, "min": 0 },
+        { "id": "tarifa_plana", "label": "¿Estás en tu primer año de alta con tarifa plana?", "type": "boolean", "default": false }
+      ],
+      "formula_texto": "Rendimiento computable = Rendimientos netos × (1 − 7 % de gastos genéricos). Con ese importe se busca el tramo de la tabla de cotización. Cuota mensual = Base mínima del tramo × 31,50 % (28,30 % contingencias comunes + 1,30 % profesionales + 0,90 % cese de actividad + 0,10 % formación + 0,90 % MEI). Tarifa plana: 80 € al mes durante 12 meses.",
+      "ejemplo": {
+        "escenario": "Autónomo persona física con 1.500 € de rendimientos netos al mes, sin tarifa plana.",
+        "resultado": "Rendimiento computable: 1.500 € × 93 % = 1.395,00 €, que corresponde a la tabla general 2. Base mínima: 960,78 €. Cuota: 960,78 € × 31,5 % = 302,65 € al mes (3.631,75 € al año). Con tarifa plana pagaría 80,00 €."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuánto paga un autónomo en 2026?",
+          "respuesta": "Depende de sus rendimientos netos: la tabla de cotización por ingresos reales tiene 15 tramos, con cuotas mínimas desde unos 206 € al mes para rendimientos inferiores a 670 € hasta unos 607 € para más de 6.000 € al mes."
+        },
+        {
+          "pregunta": "¿Qué es la tarifa plana de autónomos?",
+          "respuesta": "Una cuota reducida de 80 € al mes durante los primeros 12 meses de alta para nuevos autónomos. Se puede prorrogar 12 meses más si los rendimientos netos previstos no superan el salario mínimo interprofesional."
+        },
+        {
+          "pregunta": "¿Cómo se calculan los rendimientos netos de un autónomo?",
+          "respuesta": "Son los ingresos menos los gastos deducibles de la actividad. Las personas físicas restan además un 7 % de gastos genéricos (3 % los autónomos societarios). El resultado mensual determina el tramo de cotización."
+        },
+        {
+          "pregunta": "¿Qué pasa si mis ingresos reales son distintos a los previstos?",
+          "respuesta": "La Seguridad Social regulariza la cuota al año siguiente con los datos que Hacienda le comunique: si cotizaste de menos te reclamará la diferencia y, si cotizaste de más, te la devolverá. Puedes cambiar de base hasta seis veces al año."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-hipoteca-espana",
+      "categoria": "Finanzas",
+      "titulo": "Calculadora de Hipoteca España 2026",
+      "h1": "Calculadora de Hipoteca 2026: cuota mensual a tipo fijo o variable con Euríbor",
+      "meta_description": "Calcula la cuota mensual de tu hipoteca en España a tipo fijo o variable (Euríbor + diferencial), el total de intereses y el coste total del préstamo.",
+      "tipo_calculo": "es_hipoteca",
+      "inputs": [
+        { "id": "importe_hipoteca", "label": "Importe de la hipoteca (€)", "type": "number", "default": 200000, "min": 0 },
+        { "id": "plazo_anios", "label": "Plazo (años)", "type": "number", "default": 30, "min": 1, "max": 40 },
+        { "id": "tipo_interes", "label": "Tipo de interés", "type": "select", "options": ["fijo", "variable"], "default": "fijo" },
+        { "id": "interes_fijo", "label": "Interés fijo anual (TIN, %) — solo tipo fijo", "type": "number", "default": 2.8, "min": 0 },
+        { "id": "euribor", "label": "Euríbor a 12 meses (%) — solo tipo variable", "type": "number", "default": 2.2 },
+        { "id": "diferencial", "label": "Diferencial (%) — solo tipo variable", "type": "number", "default": 0.7, "min": 0 }
+      ],
+      "formula_texto": "Cuota mensual = Capital × i ÷ (1 − (1 + i)^−n), donde i = TIN anual ÷ 12 y n = Años × 12 (sistema de amortización francés). En una hipoteca variable, TIN = Euríbor + diferencial. Intereses = Cuota × n − Capital.",
+      "ejemplo": {
+        "escenario": "Hipoteca de 200.000 € a 30 años con un interés fijo del 2,8 %.",
+        "resultado": "Cuota mensual: 821,79 €. Intereses totales: 95.844,00 €. Coste total: 295.844,00 €. A tipo variable con Euríbor 2,2 % + 0,7 % la cuota sería de 832,46 €, y a 25 años y tipo fijo, de 927,75 €."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué cuota se paga por una hipoteca de 200.000 euros?",
+          "respuesta": "A 30 años y con un interés fijo del 2,8 %, la cuota ronda los 822 € al mes. A 25 años sube a unos 928 €, pero se pagan bastantes menos intereses."
+        },
+        {
+          "pregunta": "¿Es mejor una hipoteca fija o variable?",
+          "respuesta": "La fija ofrece una cuota estable durante toda la vida del préstamo; la variable suele empezar más barata pero cambia con el Euríbor en cada revisión. La mixta combina unos años a tipo fijo con el resto a variable."
+        },
+        {
+          "pregunta": "¿Cuánto dinero me presta el banco para una hipoteca?",
+          "respuesta": "Normalmente hasta el 80 % del valor de tasación o compra (el menor de los dos) para vivienda habitual, y se recomienda que la cuota no supere el 30-35 % de tus ingresos netos. Necesitarás ahorros para el 20 % restante y unos gastos del 10-12 %."
+        },
+        {
+          "pregunta": "¿Qué diferencia hay entre TIN y TAE?",
+          "respuesta": "El TIN es el interés que se aplica al capital y determina la cuota. La TAE añade las comisiones y la frecuencia de pago, por lo que sirve para comparar ofertas; los seguros vinculados se reflejan en la TAE variable o en la TAE bonificada."
+        }
+      ]
+    }
+  ]
+}

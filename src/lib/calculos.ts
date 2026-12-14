@@ -37,7 +37,7 @@ interface Ctx {
 function crearCtx(p: ParametrosGlobales, meta: MetaPais): Ctx {
 	const locale = meta.locale ?? 'es';
 	const num = (v: number, dec = 2) =>
-		new Intl.NumberFormat(locale, { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(
+		new Intl.NumberFormat(locale, { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' }).format(
 			Number.isFinite(v) ? v : 0,
 		);
 	return {
@@ -45,8 +45,8 @@ function crearCtx(p: ParametrosGlobales, meta: MetaPais): Ctx {
 		meta,
 		n: num,
 		f: (v, maxDec = 4) =>
-			new Intl.NumberFormat(locale, { maximumFractionDigits: maxDec }).format(Number.isFinite(v) ? v : 0),
-		m: (v) => `${meta.simbolo_moneda} ${num(v)}`,
+			new Intl.NumberFormat(locale, { maximumFractionDigits: maxDec, useGrouping: 'always' }).format(Number.isFinite(v) ? v : 0),
+		m: (v) => (meta.simbolo_despues ? `${num(v)} ${meta.simbolo_moneda}` : `${meta.simbolo_moneda} ${num(v)}`),
 		pct: (t) =>
 			`${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(t * 100)}%`,
 		uit: Number(p[`uit_${meta.anio_fiscal}`] ?? p.uit ?? 0),
@@ -1231,7 +1231,380 @@ const calculos: Record<string, FnCalculo> = {
 			notas,
 		};
 	},
+
+	// ───────────── España (ET, LGSS, LIRPF) ─────────────
+
+	es_sueldo_neto(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const bruto = num(v.salario_bruto_anual);
+		const pagas = num(v.pagas) || c.p.pagas_ordinarias_anuales;
+		const hijos = Math.max(0, Math.floor(num(v.hijos)));
+		pasos.push({ concepto: 'Salario bruto anual', valor: c.m(bruto) });
+		const ss = cotizacionesEs(c, bruto, pasos, notas);
+		const irpf = retencionIrpfEs(c, bruto, ss, hijos, pasos, notas);
+		const neto = bruto - ss - irpf.importe;
+		pasos.push({ concepto: 'Sueldo neto anual', formula: `${c.m(bruto)} − ${c.m(ss)} − ${c.m(irpf.importe)}`, valor: c.m(neto) });
+		const mensual = neto / pagas;
+		pasos.push({ concepto: `Sueldo neto por paga (${c.f(pagas)} pagas)`, formula: `${c.m(neto)} ÷ ${c.f(pagas)}`, valor: c.m(mensual) });
+		notas.push('Cálculo estimado con la escala general estatal + autonómica de referencia. Tu comunidad autónoma, tu edad, discapacidad o pensiones compensatorias pueden variar la retención real.');
+		return {
+			principal: { etiqueta: `Sueldo neto mensual (${c.f(pagas)} pagas)`, valor: c.m(mensual) },
+			resumen: [
+				{ etiqueta: 'Neto anual', valor: c.m(neto) },
+				{ etiqueta: 'Seguridad Social', valor: c.m(ss) },
+				{ etiqueta: `IRPF (${c.pct(irpf.tipo)})`, valor: c.m(irpf.importe) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	es_finiquito(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const mensual = num(v.salario_bruto_mensual);
+		const diario = mensual / c.p.dias_mes_salario;
+		pasos.push({ concepto: 'Salario diario', formula: `${c.m(mensual)} ÷ ${c.p.dias_mes_salario} días`, valor: c.m(diario) });
+		const diasMes = num(v.dias_trabajados_mes);
+		const salarioDias = diario * diasMes;
+		pasos.push({ concepto: 'Salario de los días trabajados del mes', formula: `${c.m(diario)} × ${c.f(diasMes)} días`, valor: c.m(salarioDias) });
+		const diasVac = num(v.dias_vacaciones);
+		const vacaciones = diario * diasVac;
+		pasos.push({ concepto: 'Vacaciones devengadas y no disfrutadas', formula: `${c.m(diario)} × ${c.f(diasVac)} días`, valor: c.m(vacaciones) });
+		const prorrateadas = bool(v.pagas_prorrateadas);
+		const meses = num(v.meses_paga_extra);
+		const pagaExtra = prorrateadas ? 0 : mensual * meses * (c.p.pagas_extra_anuales / MESES_ANIO);
+		pasos.push({
+			concepto: 'Parte proporcional de pagas extra',
+			formula: prorrateadas
+				? 'Pagas prorrateadas: ya cobradas cada mes'
+				: `${c.m(mensual)} × ${c.f(meses)} meses × (${c.p.pagas_extra_anuales} pagas ÷ ${MESES_ANIO})`,
+			valor: c.m(pagaExtra),
+		});
+		const total = salarioDias + vacaciones + pagaExtra;
+		pasos.push({ concepto: 'Total bruto del finiquito', valor: c.m(total) });
+		notas.push('El finiquito se paga siempre que termina la relación laboral, también por baja voluntaria. Es un importe bruto: se le aplican cotizaciones e IRPF (salvo a las indemnizaciones exentas).');
+		notas.push(`Se tiene derecho a ${c.p.vacaciones_dias_naturales_anuales} días naturales de vacaciones al año como mínimo (artículo 38 del Estatuto de los Trabajadores).`);
+		return {
+			principal: { etiqueta: 'Total bruto del finiquito', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Días trabajados', valor: c.m(salarioDias) },
+				{ etiqueta: 'Vacaciones', valor: c.m(vacaciones) },
+				{ etiqueta: 'Pagas extra', valor: c.m(pagaExtra) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	es_indemnizacion_despido(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const anual = num(v.salario_bruto_anual);
+		const anios = num(v.anios_antiguedad);
+		const tipo = c.p.despido_tipos[String(v.tipo_despido)] ?? c.p.despido_tipos.improcedente;
+		const diario = anual / c.p.dias_anio;
+		pasos.push({ concepto: 'Salario diario regulador', formula: `${c.m(anual)} ÷ ${c.p.dias_anio} días`, valor: c.m(diario) });
+		const dias = tipo.dias_por_anio * anios;
+		pasos.push({ concepto: 'Días de indemnización', formula: `${tipo.dias_por_anio} días × ${c.f(anios)} años`, valor: `${c.f(dias, 2)} días` });
+		const bruto = diario * dias;
+		pasos.push({ concepto: 'Indemnización sin tope', formula: `${c.m(diario)} × ${c.f(dias, 2)} días`, valor: c.m(bruto) });
+		let total = bruto;
+		if (tipo.tope_mensualidades) {
+			const tope = (anual / MESES_ANIO) * tipo.tope_mensualidades;
+			total = Math.min(bruto, tope);
+			pasos.push({
+				concepto: `Tope de ${tipo.tope_mensualidades} mensualidades`,
+				formula: `${c.m(anual / MESES_ANIO)} × ${tipo.tope_mensualidades} = ${c.m(tope)}`,
+				valor: bruto > tope ? 'Se aplica el tope' : 'No se alcanza',
+			});
+		}
+		pasos.push({ concepto: 'Indemnización total', valor: c.m(total) });
+		if (v.tipo_despido === 'improcedente') notas.push('Si tu contrato es anterior al 12 de febrero de 2012, el tiempo trabajado hasta esa fecha se indemniza a 45 días por año (régimen transitorio de la reforma laboral).');
+		notas.push('La indemnización legal por despido está exenta de IRPF hasta 180.000 € (artículo 7.e de la Ley del IRPF). Los periodos inferiores a un año se prorratean por meses.');
+		return {
+			principal: { etiqueta: 'Indemnización por despido', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Salario diario', valor: c.m(diario) },
+				{ etiqueta: 'Días aplicables', valor: c.f(dias, 2) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	es_paro(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const base = num(v.base_reguladora_diaria);
+		const cotizados = num(v.dias_cotizados);
+		const hijos = Math.max(0, Math.floor(num(v.hijos)));
+		const d = c.p.desempleo;
+		const escala = d.escala_duracion as { dias_cotizados_desde: number; dias_prestacion: number }[];
+		const fila = [...escala].reverse().find((t) => cotizados >= t.dias_cotizados_desde);
+		const duracion = fila?.dias_prestacion ?? 0;
+		pasos.push({ concepto: 'Duración de la prestación', formula: `${c.f(cotizados)} días cotizados en los últimos 6 años`, valor: `${duracion} días` });
+		if (!duracion) {
+			notas.push(`Necesitas al menos ${escala[0].dias_cotizados_desde} días cotizados en los últimos 6 años para la prestación contributiva. Puede corresponderte un subsidio por desempleo.`);
+			return { principal: { etiqueta: 'Prestación por desempleo', valor: 'Sin derecho a prestación contributiva' }, resumen: [], pasos, notas };
+		}
+		const ipremMensual = Number(c.p[`iprem_mensual_${c.meta.anio_fiscal}`]);
+		const ipremTopes = (ipremMensual * c.p.pagas_ordinarias_anuales) / MESES_ANIO;
+		pasos.push({ concepto: 'IPREM con pagas extra (referencia de topes)', formula: `${c.m(ipremMensual)} × ${c.p.pagas_ordinarias_anuales} ÷ ${MESES_ANIO}`, valor: c.m(ipremTopes) });
+		const pctMin = hijos > 0 ? d.tope_minimo_con_hijos : d.tope_minimo_sin_hijos;
+		const pctMax = hijos === 0 ? d.tope_maximo_sin_hijos : hijos === 1 ? d.tope_maximo_un_hijo : d.tope_maximo_dos_hijos;
+		const minimo = ipremTopes * pctMin;
+		const maximo = ipremTopes * pctMax;
+		pasos.push({ concepto: 'Tope mínimo y máximo mensual', formula: `${c.pct(pctMin)} y ${c.pct(pctMax)} del IPREM`, valor: `${c.m(minimo)} – ${c.m(maximo)}` });
+		const mensualBase = base * c.p.dias_mes_salario;
+		const tramo = (pct: number) => Math.min(maximo, Math.max(minimo, mensualBase * pct));
+		const primero = tramo(d.porcentaje_primeros_dias);
+		const despues = tramo(d.porcentaje_resto);
+		pasos.push({
+			concepto: `Primeros ${d.dias_porcentaje_inicial} días (${c.pct(d.porcentaje_primeros_dias)})`,
+			formula: `${c.m(base)} × ${c.p.dias_mes_salario} × ${c.pct(d.porcentaje_primeros_dias)}, con topes`,
+			valor: c.m(primero),
+		});
+		const diasIniciales = Math.min(duracion, d.dias_porcentaje_inicial);
+		const diasResto = duracion - diasIniciales;
+		pasos.push({
+			concepto: `Desde el día ${d.dias_porcentaje_inicial + 1} (${c.pct(d.porcentaje_resto)})`,
+			formula: `${c.m(base)} × ${c.p.dias_mes_salario} × ${c.pct(d.porcentaje_resto)}, con topes`,
+			valor: diasResto > 0 ? c.m(despues) : 'No aplica',
+		});
+		const total = (primero * diasIniciales + despues * diasResto) / c.p.dias_mes_salario;
+		pasos.push({ concepto: 'Total bruto estimado de la prestación', formula: `${c.m(primero)} × ${diasIniciales / c.p.dias_mes_salario} meses + ${c.m(despues)} × ${diasResto / c.p.dias_mes_salario} meses`, valor: c.m(total) });
+		notas.push('Importes brutos con jornada completa. El SEPE descuenta la cotización a la Seguridad Social del trabajador y, si procede, la retención de IRPF.');
+		return {
+			principal: { etiqueta: 'Paro mensual (primeros 180 días)', valor: c.m(primero) },
+			resumen: [
+				{ etiqueta: 'Duración', valor: `${duracion} días` },
+				{ etiqueta: 'Desde el día 181', valor: diasResto > 0 ? c.m(despues) : 'No aplica' },
+				{ etiqueta: 'Total estimado', valor: c.m(total) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	es_iva(c, v) {
+		const pasos: Paso[] = [];
+		const importe = num(v.importe);
+		const tasa = c.p.iva_tipos[String(v.tipo_iva)] ?? c.p.iva_tipos.general;
+		let base: number;
+		let cuota: number;
+		let total: number;
+		if (v.modo === 'desglosar_iva') {
+			total = importe;
+			base = total / (1 + tasa);
+			cuota = total - base;
+			pasos.push({ concepto: 'Total con IVA incluido', valor: c.m(total) });
+			pasos.push({ concepto: 'Base imponible', formula: `${c.m(total)} ÷ (1 + ${c.pct(tasa)})`, valor: c.m(base) });
+			pasos.push({ concepto: `Cuota de IVA (${c.pct(tasa)})`, formula: `${c.m(total)} − ${c.m(base)}`, valor: c.m(cuota) });
+		} else {
+			base = importe;
+			cuota = base * tasa;
+			total = base + cuota;
+			pasos.push({ concepto: 'Base imponible', valor: c.m(base) });
+			pasos.push({ concepto: `Cuota de IVA (${c.pct(tasa)})`, formula: `${c.m(base)} × ${c.pct(tasa)}`, valor: c.m(cuota) });
+			pasos.push({ concepto: 'Total con IVA', formula: `${c.m(base)} + ${c.m(cuota)}`, valor: c.m(total) });
+		}
+		return {
+			principal: v.modo === 'desglosar_iva' ? { etiqueta: `IVA ${c.pct(tasa)} incluido`, valor: c.m(cuota) } : { etiqueta: 'Total con IVA', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Base imponible', valor: c.m(base) },
+				{ etiqueta: `IVA ${c.pct(tasa)}`, valor: c.m(cuota) },
+				{ etiqueta: 'Total', valor: c.m(total) },
+			],
+			pasos,
+			notas: [],
+		};
+	},
+
+	es_paga_extra(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const mensual = num(v.salario_bruto_mensual);
+		const periodo = c.p.paga_extra_periodos_meses[String(v.periodo_devengo)] ?? c.p.paga_extra_periodos_meses.semestral;
+		const meses = Math.min(num(v.meses_devengados), periodo);
+		const bruta = mensual * (meses / periodo);
+		pasos.push({ concepto: 'Paga extra bruta proporcional', formula: `${c.m(mensual)} × (${c.f(meses)} ÷ ${periodo} meses)`, valor: c.m(bruta) });
+		const tasaSs = tasaSsTrabajadorEs(c);
+		const ss = bruta * tasaSs;
+		pasos.push({ concepto: `Cotizaciones del trabajador (${c.pct(tasaSs)})`, formula: `${c.m(bruta)} × ${c.pct(tasaSs)}`, valor: `− ${c.m(ss)}` });
+		const anual = mensual * c.p.pagas_ordinarias_anuales;
+		const ssAnual = Math.min(anual, Number(c.p[`base_maxima_cotizacion_mensual_${c.meta.anio_fiscal}`]) * MESES_ANIO) * tasaSs;
+		const irpfAnual = retencionIrpfEs(c, anual, ssAnual, Math.max(0, Math.floor(num(v.hijos))), [], []);
+		const irpf = bruta * irpfAnual.tipo;
+		pasos.push({ concepto: `Retención de IRPF estimada (${c.pct(irpfAnual.tipo)})`, formula: `Tipo calculado sobre ${c.m(anual)} anuales (${c.p.pagas_ordinarias_anuales} pagas)`, valor: `− ${c.m(irpf)}` });
+		const neta = bruta - ss - irpf;
+		pasos.push({ concepto: 'Paga extra neta estimada', formula: `${c.m(bruta)} − ${c.m(ss)} − ${c.m(irpf)}`, valor: c.m(neta) });
+		notas.push('Por ley hay dos pagas extraordinarias al año (artículo 31 del Estatuto de los Trabajadores); el convenio fija su importe y fechas, normalmente junio y diciembre.');
+		return {
+			principal: { etiqueta: 'Paga extra neta estimada', valor: c.m(neta) },
+			resumen: [
+				{ etiqueta: 'Paga extra bruta', valor: c.m(bruta) },
+				{ etiqueta: 'Seguridad Social', valor: c.m(ss) },
+				{ etiqueta: 'IRPF', valor: c.m(irpf) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	es_cuota_autonomos(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const a = c.p.autonomos;
+		const tipos = a.tipos as Record<string, number>;
+		const tipoTotal = Object.values(tipos).reduce((s, t) => s + t, 0);
+		if (bool(v.tarifa_plana)) {
+			pasos.push({ concepto: 'Tarifa plana de nuevos autónomos', formula: `Primeros ${a.tarifa_plana_meses} meses de alta`, valor: c.m(a.tarifa_plana_cuota) });
+			notas.push(`La tarifa plana dura ${a.tarifa_plana_meses} meses y puede prorrogarse otros ${a.tarifa_plana_meses} si tus rendimientos netos no superan el SMI. Confirma el importe exacto (con el MEI) en el simulador de la Seguridad Social.`);
+			return {
+				principal: { etiqueta: 'Cuota mensual con tarifa plana', valor: c.m(a.tarifa_plana_cuota) },
+				resumen: [{ etiqueta: 'Duración', valor: `${a.tarifa_plana_meses} meses` }],
+				pasos,
+				notas,
+			};
+		}
+		const rn = num(v.rendimientos_netos_mensuales);
+		const computable = rn * (1 - a.deduccion_gastos_genericos);
+		pasos.push({
+			concepto: `Rendimiento computable (deducción de gastos genéricos del ${c.pct(a.deduccion_gastos_genericos)})`,
+			formula: `${c.m(rn)} × (1 − ${c.pct(a.deduccion_gastos_genericos)})`,
+			valor: c.m(computable),
+		});
+		const tabla = a.tabla_tramos as { tramo: string; hasta: number | null; base_minima: number }[];
+		const fila = tabla.find((t) => t.hasta === null || computable <= t.hasta) ?? tabla[tabla.length - 1];
+		pasos.push({ concepto: 'Tramo de cotización', formula: fila.hasta === null ? 'Último tramo' : `Rendimientos hasta ${c.m(fila.hasta)}`, valor: fila.tramo });
+		pasos.push({ concepto: 'Base mínima de cotización', valor: c.m(fila.base_minima) });
+		const cuota = fila.base_minima * tipoTotal;
+		pasos.push({ concepto: `Cuota mensual (${c.pct(tipoTotal)})`, formula: `${c.m(fila.base_minima)} × ${c.pct(tipoTotal)}`, valor: c.m(cuota) });
+		notas.push(`El tipo del ${c.pct(tipoTotal)} incluye contingencias comunes, profesionales, cese de actividad, formación profesional y el MEI. Puedes elegir una base mayor que la mínima de tu tramo.`);
+		notas.push('La cuota se regulariza al año siguiente con los rendimientos reales declarados a Hacienda.');
+		return {
+			principal: { etiqueta: 'Cuota mensual de autónomos', valor: c.m(cuota) },
+			resumen: [
+				{ etiqueta: 'Tramo', valor: fila.tramo },
+				{ etiqueta: 'Base mínima', valor: c.m(fila.base_minima) },
+				{ etiqueta: 'Cuota anual', valor: c.m(cuota * MESES_ANIO) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	es_hipoteca(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const capital = num(v.importe_hipoteca);
+		const anios = num(v.plazo_anios);
+		const variable = v.tipo_interes === 'variable';
+		const tin = variable ? (num(v.euribor) + num(v.diferencial)) / 100 : num(v.interes_fijo) / 100;
+		pasos.push({
+			concepto: 'Tipo de interés nominal (TIN)',
+			formula: variable ? `Euríbor ${c.f(num(v.euribor))}% + diferencial ${c.f(num(v.diferencial))}%` : 'Tipo fijo',
+			valor: c.pct(tin),
+		});
+		const n = anios * MESES_ANIO;
+		const r = tin / MESES_ANIO;
+		pasos.push({ concepto: 'Número de cuotas', formula: `${c.f(anios)} años × ${MESES_ANIO}`, valor: c.f(n) });
+		const cuota = n <= 0 ? 0 : r === 0 ? capital / n : (capital * r) / (1 - Math.pow(1 + r, -n));
+		pasos.push({ concepto: 'Cuota mensual (sistema francés)', formula: `${c.m(capital)} × i ÷ (1 − (1 + i)^−${c.f(n)}), con i = ${c.pct(tin)} ÷ ${MESES_ANIO}`, valor: c.m(cuota) });
+		const total = cuota * n;
+		const intereses = total - capital;
+		pasos.push({ concepto: 'Total de intereses', formula: `${c.m(cuota)} × ${c.f(n)} − ${c.m(capital)}`, valor: c.m(intereses) });
+		pasos.push({ concepto: 'Coste total del préstamo', formula: `${c.m(capital)} + ${c.m(intereses)}`, valor: c.m(total) });
+		if (variable) notas.push('En una hipoteca variable la cuota se recalcula en cada revisión (normalmente cada 6 o 12 meses) con el Euríbor de ese momento. Introduce el último Euríbor publicado por el Banco de España.');
+		notas.push('El coste total no incluye comisiones, seguros vinculados, tasación ni gastos de compraventa (ITP o IVA, notaría, registro).');
+		return {
+			principal: { etiqueta: 'Cuota mensual', valor: c.m(cuota) },
+			resumen: [
+				{ etiqueta: 'Total de intereses', valor: c.m(intereses) },
+				{ etiqueta: 'Coste total', valor: c.m(total) },
+			],
+			pasos,
+			notas,
+		};
+	},
 };
+
+// ───────────── Auxiliares de España ─────────────
+
+function tasaSsTrabajadorEs(c: Ctx): number {
+	return Object.values(c.p.ss_trabajador as Record<string, number>).reduce((s, t) => s + t, 0);
+}
+
+/** Cotizaciones anuales del trabajador, con la base máxima como tope. */
+function cotizacionesEs(c: Ctx, bruto: number, pasos: Paso[], notas: string[]): number {
+	const tasa = tasaSsTrabajadorEs(c);
+	const tope = Number(c.p[`base_maxima_cotizacion_mensual_${c.meta.anio_fiscal}`]) * MESES_ANIO;
+	const base = Math.min(bruto, tope);
+	if (bruto > tope) notas.push(`Tu salario supera la base máxima de cotización (${c.m(tope)} al año): cotizas solo hasta ese tope, más la cotización adicional de solidaridad, que no se incluye aquí.`);
+	const s = c.p.ss_trabajador;
+	const ss = base * tasa;
+	pasos.push({
+		concepto: `Seguridad Social del trabajador (${c.pct(tasa)})`,
+		formula: `${c.m(base)} × (${c.pct(s.contingencias_comunes)} CC + ${c.pct(s.desempleo)} desempleo + ${c.pct(s.formacion_profesional)} FP + ${c.pct(s.mei)} MEI)`,
+		valor: `− ${c.m(ss)}`,
+	});
+	return ss;
+}
+
+function escalaIrpfEs(c: Ctx, base: number): number {
+	const escala = c.p.irpf_escala_general as { hasta: number | null; tasa: number }[];
+	let cuota = 0;
+	let desde = 0;
+	for (const t of escala) {
+		const hasta = t.hasta ?? Infinity;
+		if (base > desde) cuota += (Math.min(base, hasta) - desde) * t.tasa;
+		desde = hasta;
+	}
+	return cuota;
+}
+
+/** Retención anual de IRPF estimada con el procedimiento general (artículos 80-86 RIRPF). */
+function retencionIrpfEs(c: Ctx, bruto: number, ss: number, hijos: number, pasos: Paso[], notas: string[]) {
+	const smiAnual = Number(c.p[`smi_anual_${c.meta.anio_fiscal}`]);
+	if (bruto <= smiAnual) {
+		pasos.push({ concepto: 'Retención de IRPF', formula: `Salario igual o inferior al SMI (${c.m(smiAnual)})`, valor: c.m(0) });
+		notas.push('Quien cobra el salario mínimo interprofesional no paga IRPF.');
+		return { importe: 0, tipo: 0 };
+	}
+	const rn = bruto - ss;
+	const r = c.p.irpf_reduccion_rendimientos_trabajo;
+	const reduccion =
+		rn <= r.umbral_1 ? r.importe_maximo
+		: rn <= r.umbral_2 ? r.importe_maximo - r.pendiente_1 * (rn - r.umbral_1)
+		: rn <= r.umbral_3 ? r.importe_2 - r.pendiente_2 * (rn - r.umbral_2)
+		: 0;
+	pasos.push({ concepto: 'Rendimiento neto del trabajo', formula: `${c.m(bruto)} − ${c.m(ss)}`, valor: c.m(rn) });
+	const base = Math.max(0, rn - reduccion - c.p.irpf_otros_gastos_deducibles);
+	pasos.push({
+		concepto: 'Base para calcular la retención',
+		formula: `${c.m(rn)} − ${c.m(reduccion)} reducción por rendimientos del trabajo − ${c.m(c.p.irpf_otros_gastos_deducibles)} otros gastos`,
+		valor: c.m(base),
+	});
+	const desc = c.p.irpf_minimo_descendientes as number[];
+	let minimoHijos = 0;
+	for (let i = 0; i < hijos; i++) minimoHijos += desc[Math.min(i, desc.length - 1)];
+	const minimo = c.p.irpf_minimo_personal + minimoHijos;
+	pasos.push({
+		concepto: 'Mínimo personal y familiar',
+		formula: hijos ? `${c.m(c.p.irpf_minimo_personal)} + ${c.m(minimoHijos)} por ${hijos} hijo(s)` : 'Mínimo personal',
+		valor: c.m(minimo),
+	});
+	const cuotaBase = escalaIrpfEs(c, base);
+	const cuotaMinimo = escalaIrpfEs(c, Math.min(minimo, base));
+	const cuota = Math.max(0, cuotaBase - cuotaMinimo);
+	pasos.push({ concepto: 'Cuota de retención', formula: `Escala(${c.m(base)}) − Escala(${c.m(Math.min(minimo, base))}) = ${c.m(cuotaBase)} − ${c.m(cuotaMinimo)}`, valor: c.m(cuota) });
+	const tipo = Math.round((cuota / bruto) * 10000) / 10000;
+	const importe = bruto * tipo;
+	pasos.push({ concepto: `Retención de IRPF (tipo ${c.pct(tipo)})`, formula: `${c.m(bruto)} × ${c.pct(tipo)}`, valor: `− ${c.m(importe)}` });
+	return { importe, tipo };
+}
 
 // ───────────── Auxiliares de México ─────────────
 
