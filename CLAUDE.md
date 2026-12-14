@@ -40,6 +40,16 @@ Esta es una **plataforma web multipaís de calculadoras SEO programáticas en es
 - Las categorías del filtro salen de `ORDEN_CATEGORIAS` en `datos.ts` más cualquier categoría nueva que aparezca en los JSON.
 - Verificación de tipos: `npx astro check` (además de `npm run build`).
 
+## Parámetros de México (`src/data/mexico.json`)
+
+- Los `tipo_calculo` de México llevan el prefijo `mx_` para no chocar con los de Perú (por ejemplo, `mx_liquidacion` frente a `liquidacion`).
+- Los valores que cambian cada año llevan el año en el nombre: `uma_diaria_2026`, `uma_mensual_2026` y `salario_minimo_general_2026`. El motor los lee con `meta.anio_fiscal`, así que al cambiar de año se añaden las claves nuevas y se sube `anio_fiscal`.
+- `isr_tarifa_mensual`: tarifa del artículo 96 de la LISR en pesos (`limite_inferior`, `cuota_fija`, `tasa`). La calcula el auxiliar `isrMensualMx`; no sirve el `impuestoProgresivo` de Perú, que trabaja con múltiplos de UIT.
+- `subsidio_empleo`: porcentaje de la UMA mensual y tope de ingresos.
+- `tabla_vacaciones_lft`: días de vacaciones por año de antigüedad. A partir del último tramo se suman `vacaciones_incremento_dias` cada `vacaciones_anios_por_incremento` años.
+- `imss_cuotas_obreras` e `imss_tope_sbc_umas`: cuota obrera del IMSS estimada sobre el SBC con el factor de integración mínimo.
+- Exenciones expresadas en UMA: `aguinaldo_exento_umas` (30) y `prima_vacacional_exenta_umas` (15). Prima de antigüedad: 12 días por año, con el salario topado a `prima_antiguedad_tope_salarios_minimos`.
+
 ## SEO técnico
 
 - `site` en `astro.config.mjs` define el dominio de las URL canónicas, del sitemap (`@astrojs/sitemap`) y de `robots.txt` (`src/pages/robots.txt.ts`).

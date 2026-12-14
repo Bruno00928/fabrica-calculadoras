@@ -915,7 +915,404 @@ const calculos: Record<string, FnCalculo> = {
 		if (ganancia < 0) notas.push('El ROI es negativo: la inversión generó pérdidas.');
 		return { principal: { etiqueta: 'Retorno sobre la inversión (ROI)', valor: c.pct(roi) }, resumen, pasos, notas };
 	},
+
+	// ───────────── México (LFT, LISR, LSS) ─────────────
+
+	mx_aguinaldo(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const mx = datosMx(c);
+		const sueldo = num(v.sueldo_mensual);
+		const sd = salarioDiarioMx(c, sueldo, pasos);
+		const dias = num(v.dias_aguinaldo);
+		const trabajados = num(v.dias_trabajados);
+		const bruto = sd * dias * (trabajados / c.p.dias_anio);
+		pasos.push({
+			concepto: 'Aguinaldo bruto',
+			formula: `${c.m(sd)} × ${c.f(dias)} días × (${c.f(trabajados)} ÷ ${c.p.dias_anio})`,
+			valor: c.m(bruto),
+		});
+		const tope = c.p.aguinaldo_exento_umas * mx.umaDiaria;
+		const exento = Math.min(bruto, tope);
+		const gravado = bruto - exento;
+		pasos.push({ concepto: `Parte exenta (hasta ${c.p.aguinaldo_exento_umas} UMA)`, formula: `${c.p.aguinaldo_exento_umas} × ${c.m(mx.umaDiaria)} = ${c.m(tope)}`, valor: c.m(exento) });
+		pasos.push({ concepto: 'Parte gravada', formula: `${c.m(bruto)} − ${c.m(exento)}`, valor: c.m(gravado) });
+		const isrConAguinaldo = isrMensualMx(c, sueldo + gravado);
+		const isrSinAguinaldo = isrMensualMx(c, sueldo);
+		const isr = Math.max(0, isrConAguinaldo - isrSinAguinaldo);
+		pasos.push({
+			concepto: 'ISR estimado sobre la parte gravada',
+			formula: `ISR(${c.m(sueldo + gravado)}) − ISR(${c.m(sueldo)}) = ${c.m(isrConAguinaldo)} − ${c.m(isrSinAguinaldo)}`,
+			valor: `− ${c.m(isr)}`,
+		});
+		const neto = bruto - isr;
+		pasos.push({ concepto: 'Aguinaldo neto estimado', valor: c.m(neto) });
+		if (dias < c.p.aguinaldo_dias_minimos) notas.push(`La ley establece un mínimo de ${c.p.aguinaldo_dias_minimos} días de aguinaldo.`);
+		notas.push('El ISR se estima sumando la parte gravada al sueldo del mes (artículo 96 LISR); tu patrón puede usar el cálculo opcional del artículo 174 del Reglamento.');
+		return {
+			principal: { etiqueta: 'Aguinaldo neto estimado', valor: c.m(neto) },
+			resumen: [
+				{ etiqueta: 'Aguinaldo bruto', valor: c.m(bruto) },
+				{ etiqueta: 'Exento de ISR', valor: c.m(exento) },
+				{ etiqueta: 'Gravado', valor: c.m(gravado) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	mx_finiquito(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const sueldo = num(v.sueldo_mensual);
+		const sd = salarioDiarioMx(c, sueldo, pasos);
+		const noPagados = num(v.dias_no_pagados);
+		const salarioPendiente = sd * noPagados;
+		pasos.push({ concepto: 'Salario de días trabajados no pagados', formula: `${c.m(sd)} × ${c.f(noPagados)} días`, valor: c.m(salarioPendiente) });
+		const trabajadosAnio = num(v.dias_trabajados_anio);
+		const aguinaldo = sd * c.p.aguinaldo_dias_minimos * (trabajadosAnio / c.p.dias_anio);
+		pasos.push({
+			concepto: 'Aguinaldo proporcional',
+			formula: `${c.m(sd)} × ${c.p.aguinaldo_dias_minimos} días × (${c.f(trabajadosAnio)} ÷ ${c.p.dias_anio})`,
+			valor: c.m(aguinaldo),
+		});
+		const anios = Math.floor(num(v.anios_antiguedad));
+		const diasAniv = num(v.dias_desde_aniversario);
+		const diasPeriodo = diasVacacionesMx(c, anios + 1);
+		const vacProp = diasPeriodo * (diasAniv / c.p.dias_anio);
+		pasos.push({
+			concepto: `Días de vacaciones proporcionales (año ${anios + 1} = ${diasPeriodo} días)`,
+			formula: `${diasPeriodo} × (${c.f(diasAniv)} ÷ ${c.p.dias_anio})`,
+			valor: c.f(vacProp, 2),
+		});
+		const pendientes = num(v.dias_vacaciones_pendientes);
+		const diasVac = vacProp + pendientes;
+		const vacaciones = sd * diasVac;
+		pasos.push({
+			concepto: 'Pago de vacaciones',
+			formula: `${c.m(sd)} × (${c.f(vacProp, 2)} proporcionales + ${c.f(pendientes)} pendientes)`,
+			valor: c.m(vacaciones),
+		});
+		const prima = vacaciones * c.p.prima_vacacional_minima;
+		pasos.push({ concepto: `Prima vacacional (${c.pct(c.p.prima_vacacional_minima)})`, formula: `${c.m(vacaciones)} × ${c.pct(c.p.prima_vacacional_minima)}`, valor: c.m(prima) });
+		const total = salarioPendiente + aguinaldo + vacaciones + prima;
+		pasos.push({ concepto: 'Total del finiquito (bruto)', valor: c.m(total) });
+		notas.push('El finiquito corresponde siempre, también por renuncia. Si te despiden sin causa justificada, además te corresponde la liquidación (indemnización).');
+		notas.push('Montos brutos: el aguinaldo y la prima vacacional tienen una parte exenta de ISR y el resto puede tener retención.');
+		return {
+			principal: { etiqueta: 'Total del finiquito', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Aguinaldo proporcional', valor: c.m(aguinaldo) },
+				{ etiqueta: 'Vacaciones', valor: c.m(vacaciones) },
+				{ etiqueta: 'Prima vacacional', valor: c.m(prima) },
+				{ etiqueta: 'Salario pendiente', valor: c.m(salarioPendiente) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	mx_liquidacion(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const mx = datosMx(c);
+		const sueldo = num(v.sueldo_mensual);
+		const sd = salarioDiarioMx(c, sueldo, pasos);
+		const anios = num(v.anios_antiguedad);
+		const constitucional = sd * c.p.indemnizacion_constitucional_dias;
+		pasos.push({ concepto: 'Indemnización constitucional (3 meses)', formula: `${c.m(sd)} × ${c.p.indemnizacion_constitucional_dias} días`, valor: c.m(constitucional) });
+		const incluir20 = bool(v.incluir_20_dias);
+		const veinte = incluir20 ? sd * c.p.indemnizacion_dias_por_anio * anios : 0;
+		pasos.push({
+			concepto: `${c.p.indemnizacion_dias_por_anio} días por año de servicio`,
+			formula: incluir20 ? `${c.m(sd)} × ${c.p.indemnizacion_dias_por_anio} × ${c.f(anios)} años` : 'No incluido',
+			valor: c.m(veinte),
+		});
+		const base = basePrimaAntiguedadMx(c, sd, mx);
+		const primaAnt = base * c.p.prima_antiguedad_dias_por_anio * anios;
+		pasos.push({
+			concepto: `Prima de antigüedad (${c.p.prima_antiguedad_dias_por_anio} días por año)`,
+			formula: `${c.m(base)} × ${c.p.prima_antiguedad_dias_por_anio} × ${c.f(anios)} años`,
+			valor: c.m(primaAnt),
+		});
+		const trabajadosAnio = num(v.dias_trabajados_anio);
+		const aguinaldo = sd * c.p.aguinaldo_dias_minimos * (trabajadosAnio / c.p.dias_anio);
+		pasos.push({ concepto: 'Aguinaldo proporcional', formula: `${c.m(sd)} × ${c.p.aguinaldo_dias_minimos} × (${c.f(trabajadosAnio)} ÷ ${c.p.dias_anio})`, valor: c.m(aguinaldo) });
+		const completos = Math.floor(anios);
+		const diasAniv = num(v.dias_desde_aniversario);
+		const diasPeriodo = diasVacacionesMx(c, completos + 1);
+		const vacaciones = sd * diasPeriodo * (diasAniv / c.p.dias_anio);
+		pasos.push({
+			concepto: `Vacaciones proporcionales (año ${completos + 1} = ${diasPeriodo} días)`,
+			formula: `${c.m(sd)} × ${diasPeriodo} × (${c.f(diasAniv)} ÷ ${c.p.dias_anio})`,
+			valor: c.m(vacaciones),
+		});
+		const prima = vacaciones * c.p.prima_vacacional_minima;
+		pasos.push({ concepto: `Prima vacacional (${c.pct(c.p.prima_vacacional_minima)})`, formula: `${c.m(vacaciones)} × ${c.pct(c.p.prima_vacacional_minima)}`, valor: c.m(prima) });
+		const indemnizaciones = constitucional + veinte;
+		const proporcionales = aguinaldo + vacaciones + prima;
+		const total = indemnizaciones + primaAnt + proporcionales;
+		pasos.push({ concepto: 'Total de la liquidación (bruto)', valor: c.m(total) });
+		notas.push('Por ley, las indemnizaciones se calculan con el salario diario integrado (que incluye prestaciones); aquí se usa el salario diario base como estimación conservadora.');
+		if (incluir20) notas.push('Los 20 días por año proceden cuando el patrón se niega a reinstalarte (artículos 49 y 50 LFT); en negociaciones suelen incluirse.');
+		return {
+			principal: { etiqueta: 'Total de la liquidación', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Indemnizaciones', valor: c.m(indemnizaciones) },
+				{ etiqueta: 'Prima de antigüedad', valor: c.m(primaAnt) },
+				{ etiqueta: 'Partes proporcionales', valor: c.m(proporcionales) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	mx_prima_vacacional(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const mx = datosMx(c);
+		const sueldo = num(v.sueldo_mensual);
+		const sd = salarioDiarioMx(c, sueldo, pasos);
+		const anios = Math.floor(num(v.anios_antiguedad));
+		if (anios < 1) notas.push('Las vacaciones se generan al cumplir el primer año; antes de eso solo corresponden de forma proporcional al terminar la relación laboral.');
+		const dias = diasVacacionesMx(c, Math.max(1, anios));
+		pasos.push({ concepto: `Días de vacaciones (tabla LFT, ${Math.max(1, anios)} año(s))`, valor: `${dias} días` });
+		const pct = num(v.porcentaje_prima) / 100;
+		if (pct < c.p.prima_vacacional_minima) notas.push(`La prima vacacional mínima por ley es del ${c.pct(c.p.prima_vacacional_minima)}.`);
+		const pagoVacaciones = sd * dias;
+		pasos.push({ concepto: 'Salario de los días de vacaciones', formula: `${c.m(sd)} × ${dias} días`, valor: c.m(pagoVacaciones) });
+		const prima = pagoVacaciones * pct;
+		pasos.push({ concepto: `Prima vacacional (${c.pct(pct)})`, formula: `${c.m(pagoVacaciones)} × ${c.pct(pct)}`, valor: c.m(prima) });
+		const tope = c.p.prima_vacacional_exenta_umas * mx.umaDiaria;
+		const exento = Math.min(prima, tope);
+		pasos.push({ concepto: `Parte exenta de ISR (hasta ${c.p.prima_vacacional_exenta_umas} UMA)`, formula: `${c.p.prima_vacacional_exenta_umas} × ${c.m(mx.umaDiaria)} = ${c.m(tope)}`, valor: c.m(exento) });
+		pasos.push({ concepto: 'Parte gravada', formula: `${c.m(prima)} − ${c.m(exento)}`, valor: c.m(prima - exento) });
+		return {
+			principal: { etiqueta: 'Prima vacacional bruta', valor: c.m(prima) },
+			resumen: [
+				{ etiqueta: 'Días de vacaciones', valor: `${dias} días` },
+				{ etiqueta: 'Exento de ISR', valor: c.m(exento) },
+				{ etiqueta: 'Gravado', valor: c.m(prima - exento) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	mx_sueldo_neto(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const mx = datosMx(c);
+		const sueldo = num(v.sueldo_mensual);
+		pasos.push({ concepto: 'Sueldo mensual bruto', valor: c.m(sueldo) });
+		const isr = isrMensualMx(c, sueldo, pasos);
+		const s = c.p.subsidio_empleo;
+		const subsidio = sueldo <= s.limite_ingresos_mensuales ? s.porcentaje_uma_mensual * mx.umaMensual : 0;
+		pasos.push({
+			concepto: 'Subsidio para el empleo',
+			formula: subsidio > 0 ? `${c.pct(s.porcentaje_uma_mensual)} × ${c.m(mx.umaMensual)}` : `Sueldo mayor a ${c.m(s.limite_ingresos_mensuales)}`,
+			valor: c.m(subsidio),
+		});
+		const isrRetenido = Math.max(0, isr - subsidio);
+		pasos.push({ concepto: 'ISR a retener', formula: `${c.m(isr)} − ${c.m(subsidio)}`, valor: `− ${c.m(isrRetenido)}` });
+		const imss = cuotaObreraImssMx(c, sueldo, mx, pasos, notas);
+		const neto = sueldo - isrRetenido - imss;
+		pasos.push({ concepto: 'Sueldo neto mensual', formula: `${c.m(sueldo)} − ${c.m(isrRetenido)} − ${c.m(imss)}`, valor: c.m(neto) });
+		return {
+			principal: { etiqueta: 'Sueldo neto mensual', valor: c.m(neto) },
+			resumen: [
+				{ etiqueta: 'ISR retenido', valor: c.m(isrRetenido) },
+				{ etiqueta: 'Cuota IMSS', valor: c.m(imss) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	mx_iva(c, v) {
+		const pasos: Paso[] = [];
+		const monto = num(v.monto);
+		const tasa = c.p.iva_tasa;
+		let subtotal: number;
+		let iva: number;
+		let total: number;
+		if (v.modo === 'desglosar_iva') {
+			total = monto;
+			subtotal = total / (1 + tasa);
+			iva = total - subtotal;
+			pasos.push({ concepto: 'Total con IVA', valor: c.m(total) });
+			pasos.push({ concepto: 'Subtotal (sin IVA)', formula: `${c.m(total)} ÷ (1 + ${c.pct(tasa)})`, valor: c.m(subtotal) });
+			pasos.push({ concepto: `IVA (${c.pct(tasa)})`, formula: `${c.m(total)} − ${c.m(subtotal)}`, valor: c.m(iva) });
+		} else {
+			subtotal = monto;
+			iva = subtotal * tasa;
+			total = subtotal + iva;
+			pasos.push({ concepto: 'Subtotal (sin IVA)', valor: c.m(subtotal) });
+			pasos.push({ concepto: `IVA (${c.pct(tasa)})`, formula: `${c.m(subtotal)} × ${c.pct(tasa)}`, valor: c.m(iva) });
+			pasos.push({ concepto: 'Total con IVA', formula: `${c.m(subtotal)} + ${c.m(iva)}`, valor: c.m(total) });
+		}
+		return {
+			principal: v.modo === 'desglosar_iva' ? { etiqueta: `IVA ${c.pct(tasa)} incluido`, valor: c.m(iva) } : { etiqueta: 'Total con IVA', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Subtotal', valor: c.m(subtotal) },
+				{ etiqueta: `IVA ${c.pct(tasa)}`, valor: c.m(iva) },
+				{ etiqueta: 'Total', valor: c.m(total) },
+			],
+			pasos,
+			notas: [],
+		};
+	},
+
+	mx_horas_extra(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const sueldo = num(v.sueldo_mensual);
+		const sd = salarioDiarioMx(c, sueldo, pasos);
+		const hora = sd / c.p.horas_jornada_diurna;
+		pasos.push({ concepto: 'Valor de la hora normal', formula: `${c.m(sd)} ÷ ${c.p.horas_jornada_diurna} horas`, valor: c.m(hora) });
+		const maxDobles = c.p.horas_extra_dobles_max_semana;
+		let dobles = num(v.horas_dobles);
+		let triples = num(v.horas_triples);
+		if (dobles > maxDobles) {
+			notas.push(`Solo las primeras ${maxDobles} horas extra de la semana se pagan dobles; el excedente (${c.f(dobles - maxDobles)} h) se pagó como triple.`);
+			triples += dobles - maxDobles;
+			dobles = maxDobles;
+		}
+		const fD = c.p.horas_extra_factor_doble;
+		const fT = c.p.horas_extra_factor_triple;
+		const pagoDobles = dobles * hora * fD;
+		const pagoTriples = triples * hora * fT;
+		pasos.push({ concepto: 'Horas extra dobles', formula: `${c.f(dobles)} h × ${c.m(hora)} × ${fD}`, valor: c.m(pagoDobles) });
+		pasos.push({ concepto: 'Horas extra triples', formula: `${c.f(triples)} h × ${c.m(hora)} × ${fT}`, valor: c.m(pagoTriples) });
+		const total = pagoDobles + pagoTriples;
+		pasos.push({ concepto: 'Total por horas extra de la semana', valor: c.m(total) });
+		return {
+			principal: { etiqueta: 'Pago por horas extra (semana)', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Hora normal', valor: c.m(hora) },
+				{ etiqueta: 'Horas dobles', valor: c.m(pagoDobles) },
+				{ etiqueta: 'Horas triples', valor: c.m(pagoTriples) },
+			],
+			pasos,
+			notas,
+		};
+	},
+
+	mx_prima_antiguedad(c, v) {
+		const pasos: Paso[] = [];
+		const notas: string[] = [];
+		const mx = datosMx(c);
+		const sueldo = num(v.sueldo_mensual);
+		const sd = salarioDiarioMx(c, sueldo, pasos);
+		const anios = num(v.anios_servicio);
+		const base = basePrimaAntiguedadMx(c, sd, mx, pasos);
+		const minRenuncia = c.p.prima_antiguedad_anios_minimos_renuncia;
+		if (v.motivo === 'renuncia' && anios < minRenuncia) {
+			notas.push(`En renuncia voluntaria la prima de antigüedad solo procede con al menos ${minRenuncia} años de servicio.`);
+			pasos.push({ concepto: 'Prima de antigüedad', formula: `Renuncia con menos de ${minRenuncia} años`, valor: c.m(0) });
+			return {
+				principal: { etiqueta: 'Prima de antigüedad', valor: c.m(0) },
+				resumen: [{ etiqueta: 'Salario base topado', valor: c.m(base) }],
+				pasos,
+				notas,
+			};
+		}
+		const dias = c.p.prima_antiguedad_dias_por_anio * anios;
+		pasos.push({ concepto: 'Días correspondientes', formula: `${c.p.prima_antiguedad_dias_por_anio} días × ${c.f(anios)} años`, valor: `${c.f(dias, 2)} días` });
+		const total = base * dias;
+		pasos.push({ concepto: 'Prima de antigüedad', formula: `${c.m(base)} × ${c.f(dias, 2)} días`, valor: c.m(total) });
+		return {
+			principal: { etiqueta: 'Prima de antigüedad', valor: c.m(total) },
+			resumen: [
+				{ etiqueta: 'Salario base topado', valor: c.m(base) },
+				{ etiqueta: 'Días', valor: c.f(dias, 2) },
+			],
+			pasos,
+			notas,
+		};
+	},
 };
+
+// ───────────── Auxiliares de México ─────────────
+
+function datosMx(c: Ctx) {
+	const anio = c.meta.anio_fiscal;
+	return {
+		umaDiaria: Number(c.p[`uma_diaria_${anio}`]),
+		umaMensual: Number(c.p[`uma_mensual_${anio}`]),
+		salarioMinimo: Number(c.p[`salario_minimo_general_${anio}`]),
+	};
+}
+
+function salarioDiarioMx(c: Ctx, sueldoMensual: number, pasos: Paso[]) {
+	const sd = sueldoMensual / c.p.dias_mes_salario;
+	pasos.push({ concepto: 'Salario diario', formula: `${c.m(sueldoMensual)} ÷ ${c.p.dias_mes_salario} días`, valor: c.m(sd) });
+	return sd;
+}
+
+/** Días de vacaciones según la tabla de la LFT (reforma 2023). */
+function diasVacacionesMx(c: Ctx, anios: number): number {
+	const tabla = c.p.tabla_vacaciones_lft as { anios_hasta: number; dias: number }[];
+	const fila = tabla.find((t) => anios <= t.anios_hasta);
+	if (fila) return fila.dias;
+	const ultima = tabla[tabla.length - 1];
+	const bloques = Math.ceil((anios - ultima.anios_hasta) / c.p.vacaciones_anios_por_incremento);
+	return ultima.dias + bloques * c.p.vacaciones_incremento_dias;
+}
+
+/** ISR mensual con la tarifa del artículo 96 LISR (antes de subsidio). */
+function isrMensualMx(c: Ctx, base: number, pasos?: Paso[]): number {
+	const tarifa = c.p.isr_tarifa_mensual as { limite_inferior: number; cuota_fija: number; tasa: number }[];
+	if (base <= 0) return 0;
+	const fila = [...tarifa].reverse().find((t) => base >= t.limite_inferior) ?? tarifa[0];
+	const excedente = base - fila.limite_inferior;
+	const isr = fila.cuota_fija + excedente * fila.tasa;
+	pasos?.push({ concepto: 'Límite inferior del tramo', valor: c.m(fila.limite_inferior) });
+	pasos?.push({
+		concepto: `ISR según tarifa (${c.pct(fila.tasa)} sobre el excedente)`,
+		formula: `${c.m(fila.cuota_fija)} + (${c.m(base)} − ${c.m(fila.limite_inferior)}) × ${c.pct(fila.tasa)}`,
+		valor: c.m(isr),
+	});
+	return isr;
+}
+
+/** Salario base de la prima de antigüedad: entre 1 y 2 salarios mínimos (artículos 162 y 485 LFT). */
+function basePrimaAntiguedadMx(c: Ctx, sd: number, mx: ReturnType<typeof datosMx>, pasos?: Paso[]) {
+	const tope = mx.salarioMinimo * c.p.prima_antiguedad_tope_salarios_minimos;
+	const base = Math.max(mx.salarioMinimo, Math.min(sd, tope));
+	pasos?.push({
+		concepto: `Salario base (tope ${c.p.prima_antiguedad_tope_salarios_minimos} salarios mínimos)`,
+		formula: `mín(${c.m(sd)}, ${c.p.prima_antiguedad_tope_salarios_minimos} × ${c.m(mx.salarioMinimo)} = ${c.m(tope)})`,
+		valor: c.m(base),
+	});
+	return base;
+}
+
+/** Cuota obrera IMSS estimada con el salario base de cotización (SBC) mínimo integrado. */
+function cuotaObreraImssMx(c: Ctx, sueldo: number, mx: ReturnType<typeof datosMx>, pasos: Paso[], notas: string[]) {
+	const sd = sueldo / c.p.dias_mes_salario;
+	if (sd <= mx.salarioMinimo) {
+		pasos.push({ concepto: 'Cuota obrera IMSS', formula: 'Salario mínimo: la cubre el patrón', valor: c.m(0) });
+		notas.push('Cuando ganas el salario mínimo, el patrón paga tu cuota obrera del IMSS (artículo 36 LSS).');
+		return 0;
+	}
+	const factor = 1 + (c.p.aguinaldo_dias_minimos + diasVacacionesMx(c, 1) * c.p.prima_vacacional_minima) / c.p.dias_anio;
+	const sbc = Math.min(sd * factor, c.p.imss_tope_sbc_umas * mx.umaDiaria);
+	pasos.push({ concepto: 'Salario base de cotización (SBC) diario', formula: `${c.m(sd)} × factor de integración ${c.f(factor, 4)}`, valor: c.m(sbc) });
+	const t = c.p.imss_cuotas_obreras;
+	const dias = c.p.dias_mes_salario;
+	const excedente = Math.max(0, sbc - t.excedente_sobre_umas * mx.umaDiaria) * t.enfermedad_maternidad_excedente * dias;
+	const porcentajeResto = t.prestaciones_dinero + t.gastos_medicos_pensionados + t.invalidez_vida + t.cesantia_vejez;
+	const resto = sbc * porcentajeResto * dias;
+	const total = excedente + resto;
+	pasos.push({
+		concepto: 'Cuota obrera IMSS',
+		formula: `Excedente de ${t.excedente_sobre_umas} UMA × ${c.pct(t.enfermedad_maternidad_excedente)} + SBC × ${c.pct(porcentajeResto)}, por ${dias} días`,
+		valor: `− ${c.m(total)}`,
+	});
+	notas.push('La cuota del IMSS es una estimación con el factor de integración mínimo de ley; tu recibo puede variar según tus prestaciones.');
+	return total;
+}
 
 export function tiposSoportados(): string[] {
 	return Object.keys(calculos);

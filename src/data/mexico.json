@@ -1,0 +1,376 @@
+{
+  "meta": {
+    "pais": "México",
+    "codigo": "mexico",
+    "tipo": "pais",
+    "moneda": "MXN",
+    "simbolo_moneda": "$",
+    "anio_fiscal": 2026,
+    "locale": "es-MX",
+    "bandera": "🇲🇽",
+    "version": "1.0.0"
+  },
+  "parametros_globales": {
+    "uma_diaria_2026": 117.31,
+    "uma_mensual_2026": 3566.22,
+    "uma_anual_2026": 42794.64,
+    "salario_minimo_general_2026": 315.04,
+    "salario_minimo_zona_frontera_norte_2026": 440.87,
+    "aguinaldo_dias_minimos": 15,
+    "prima_vacacional_minima": 0.25,
+    "iva_tasa": 0.16,
+    "dias_anio": 365,
+    "dias_mes_salario": 30,
+    "horas_jornada_diurna": 8,
+    "horas_extra_dobles_max_semana": 9,
+    "horas_extra_factor_doble": 2,
+    "horas_extra_factor_triple": 3,
+    "aguinaldo_exento_umas": 30,
+    "prima_vacacional_exenta_umas": 15,
+    "indemnizacion_constitucional_dias": 90,
+    "indemnizacion_dias_por_anio": 20,
+    "prima_antiguedad_dias_por_anio": 12,
+    "prima_antiguedad_tope_salarios_minimos": 2,
+    "prima_antiguedad_anios_minimos_renuncia": 15,
+    "tabla_vacaciones_lft": [
+      { "anios_hasta": 1, "dias": 12 },
+      { "anios_hasta": 2, "dias": 14 },
+      { "anios_hasta": 3, "dias": 16 },
+      { "anios_hasta": 4, "dias": 18 },
+      { "anios_hasta": 5, "dias": 20 },
+      { "anios_hasta": 10, "dias": 22 },
+      { "anios_hasta": 15, "dias": 24 },
+      { "anios_hasta": 20, "dias": 26 },
+      { "anios_hasta": 25, "dias": 28 },
+      { "anios_hasta": 30, "dias": 30 },
+      { "anios_hasta": 35, "dias": 32 }
+    ],
+    "vacaciones_anios_por_incremento": 5,
+    "vacaciones_incremento_dias": 2,
+    "isr_tarifa_mensual": [
+      { "limite_inferior": 0.01, "cuota_fija": 0.0, "tasa": 0.0192 },
+      { "limite_inferior": 844.6, "cuota_fija": 16.22, "tasa": 0.064 },
+      { "limite_inferior": 7168.52, "cuota_fija": 420.95, "tasa": 0.1088 },
+      { "limite_inferior": 12598.03, "cuota_fija": 1011.68, "tasa": 0.16 },
+      { "limite_inferior": 14644.65, "cuota_fija": 1339.14, "tasa": 0.1792 },
+      { "limite_inferior": 17533.65, "cuota_fija": 1856.84, "tasa": 0.2136 },
+      { "limite_inferior": 35362.84, "cuota_fija": 5665.16, "tasa": 0.2352 },
+      { "limite_inferior": 55736.69, "cuota_fija": 10457.09, "tasa": 0.3 },
+      { "limite_inferior": 106410.51, "cuota_fija": 25659.23, "tasa": 0.32 },
+      { "limite_inferior": 141880.67, "cuota_fija": 37009.69, "tasa": 0.34 },
+      { "limite_inferior": 425642.0, "cuota_fija": 133488.54, "tasa": 0.35 }
+    ],
+    "subsidio_empleo": {
+      "porcentaje_uma_mensual": 0.1502,
+      "limite_ingresos_mensuales": 11492.66
+    },
+    "imss_cuotas_obreras": {
+      "enfermedad_maternidad_excedente": 0.004,
+      "excedente_sobre_umas": 3,
+      "prestaciones_dinero": 0.0025,
+      "gastos_medicos_pensionados": 0.00375,
+      "invalidez_vida": 0.00625,
+      "cesantia_vejez": 0.01125
+    },
+    "imss_tope_sbc_umas": 25
+  },
+  "etiquetas_opciones": {
+    "agregar_iva": "Agregar IVA a un precio sin IVA",
+    "desglosar_iva": "Desglosar el IVA de un precio con IVA",
+    "despido": "Despido (justificado o injustificado)",
+    "renuncia": "Renuncia voluntaria",
+    "fallecimiento": "Fallecimiento o incapacidad del trabajador"
+  },
+  "calculadoras": [
+    {
+      "slug": "calculadora-aguinaldo-mexico",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Aguinaldo México 2026",
+      "h1": "Calculadora de Aguinaldo 2026: cuánto te toca y cuánto ISR pagas",
+      "meta_description": "Calcula tu aguinaldo 2026 en México: monto bruto, parte exenta de ISR (30 UMA), parte gravada y aguinaldo neto, completo o proporcional a los días trabajados.",
+      "tipo_calculo": "mx_aguinaldo",
+      "inputs": [
+        { "id": "sueldo_mensual", "label": "Sueldo mensual bruto ($)", "type": "number", "default": 12000, "min": 0 },
+        { "id": "dias_aguinaldo", "label": "Días de aguinaldo (mínimo de ley: 15)", "type": "number", "default": 15, "min": 0 },
+        { "id": "dias_trabajados", "label": "Días trabajados en el año (1-365)", "type": "number", "default": 365, "min": 0, "max": 365 }
+      ],
+      "formula_texto": "Salario diario = Sueldo mensual / 30. Aguinaldo = Salario diario × Días de aguinaldo × (Días trabajados / 365). Está exento de ISR hasta 30 UMA diarias (30 × $117.31 = $3,519.30); el excedente se suma al sueldo del mes y se grava con la tarifa del artículo 96 de la LISR.",
+      "ejemplo": {
+        "escenario": "Trabajador con sueldo mensual bruto de $12,000 (salario diario de $400), 15 días de aguinaldo y el año completo trabajado (365 días).",
+        "resultado": "Aguinaldo bruto: $400 × 15 = $6,000.00. Exento: $3,519.30 (30 UMA). Gravado: $2,480.70. ISR estimado: $1,312.91 − $946.62 = $366.29. Aguinaldo neto: $5,633.71."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuándo se paga el aguinaldo en México?",
+          "respuesta": "El patrón debe pagarlo a más tardar el 20 de diciembre (artículo 87 de la Ley Federal del Trabajo). Si no lo paga a tiempo puedes presentar una queja ante la Profedet o la inspección del trabajo."
+        },
+        {
+          "pregunta": "¿Cuántos días de aguinaldo me corresponden por ley?",
+          "respuesta": "Como mínimo 15 días de salario por año completo trabajado. Si trabajaste menos de un año, te corresponde la parte proporcional a los días laborados, aunque ya no estés en la empresa."
+        },
+        {
+          "pregunta": "¿Cuánto del aguinaldo está exento de ISR en 2026?",
+          "respuesta": "Hasta 30 UMA diarias. Con la UMA vigente desde febrero de 2026 ($117.31), la parte exenta es de $3,519.30. Lo que exceda esa cantidad paga ISR."
+        },
+        {
+          "pregunta": "¿Me toca aguinaldo si renuncié o me despidieron?",
+          "respuesta": "Sí. El aguinaldo proporcional forma parte del finiquito y se calcula con los días trabajados en el año hasta tu fecha de salida, sin importar el motivo de la separación."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-finiquito-mexico",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Finiquito México 2026",
+      "h1": "Calculadora de Finiquito 2026 por Renuncia o Fin de Contrato",
+      "meta_description": "Calcula tu finiquito en México 2026: salario pendiente, aguinaldo proporcional, vacaciones pendientes y prima vacacional del 25 % según la Ley Federal del Trabajo.",
+      "tipo_calculo": "mx_finiquito",
+      "inputs": [
+        { "id": "sueldo_mensual", "label": "Sueldo mensual bruto ($)", "type": "number", "default": 12000, "min": 0 },
+        { "id": "anios_antiguedad", "label": "Años completos de antigüedad", "type": "number", "default": 2, "min": 0 },
+        { "id": "dias_desde_aniversario", "label": "Días transcurridos desde tu último aniversario laboral (0-364)", "type": "number", "default": 146, "min": 0, "max": 364 },
+        { "id": "dias_trabajados_anio", "label": "Días trabajados en el año calendario (para el aguinaldo)", "type": "number", "default": 200, "min": 0, "max": 365 },
+        { "id": "dias_no_pagados", "label": "Días trabajados del mes aún no pagados", "type": "number", "default": 10, "min": 0, "max": 31 },
+        { "id": "dias_vacaciones_pendientes", "label": "Días de vacaciones de años anteriores sin disfrutar", "type": "number", "default": 0, "min": 0 }
+      ],
+      "formula_texto": "Salario diario = Sueldo / 30. Finiquito = Salario de días no pagados + Aguinaldo proporcional (15 días × días trabajados / 365) + Vacaciones (días proporcionales del año en curso según la tabla LFT + días pendientes) × Salario diario + Prima vacacional del 25 % sobre las vacaciones.",
+      "ejemplo": {
+        "escenario": "Renuncia con sueldo de $12,000 ($400 diarios), 2 años cumplidos y 146 días desde el último aniversario, 200 días trabajados en el año y 10 días sin pagar.",
+        "resultado": "Salario pendiente: $4,000.00. Aguinaldo proporcional: $400 × 15 × 200 / 365 = $3,287.67. Vacaciones: 16 días × 146 / 365 = 6.4 días = $2,560.00. Prima vacacional 25 %: $640.00. Total del finiquito: $10,487.67."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué diferencia hay entre finiquito y liquidación?",
+          "respuesta": "El finiquito incluye las prestaciones que ya ganaste (salario pendiente, aguinaldo y vacaciones proporcionales y prima vacacional) y se paga siempre. La liquidación añade indemnizaciones y solo procede cuando te despiden sin causa justificada."
+        },
+        {
+          "pregunta": "¿Me corresponde finiquito si renuncio?",
+          "respuesta": "Sí. Aunque la renuncia sea voluntaria, el patrón debe pagarte las partes proporcionales de aguinaldo, vacaciones y prima vacacional, además de los días trabajados que no te haya pagado."
+        },
+        {
+          "pregunta": "¿Cuánto tiempo tiene la empresa para pagarme el finiquito?",
+          "respuesta": "La ley no fija un plazo exacto, pero el pago debe hacerse al terminar la relación laboral. Tienes un año para reclamarlo (artículo 516 LFT); si no te pagan, acude a la Profedet o al Centro de Conciliación."
+        },
+        {
+          "pregunta": "¿Debo firmar el finiquito aunque no esté de acuerdo?",
+          "respuesta": "No firmes si los montos no son correctos o si te piden firmar una renuncia en blanco. Revisa el cálculo y, si hay diferencias, busca asesoría gratuita en la Procuraduría Federal de la Defensa del Trabajo (Profedet)."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-liquidacion-laboral-mexico",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Liquidación Laboral México 2026",
+      "h1": "Calculadora de Liquidación por Despido Injustificado 2026",
+      "meta_description": "Calcula tu liquidación por despido injustificado en México: 3 meses de salario, 20 días por año, prima de antigüedad y partes proporcionales según la LFT.",
+      "tipo_calculo": "mx_liquidacion",
+      "inputs": [
+        { "id": "sueldo_mensual", "label": "Sueldo mensual bruto ($)", "type": "number", "default": 15000, "min": 0 },
+        { "id": "anios_antiguedad", "label": "Años de antigüedad (puedes usar decimales, ej. 5.5)", "type": "number", "default": 5, "min": 0 },
+        { "id": "dias_trabajados_anio", "label": "Días trabajados en el año calendario (para el aguinaldo)", "type": "number", "default": 180, "min": 0, "max": 365 },
+        { "id": "dias_desde_aniversario", "label": "Días desde tu último aniversario laboral (para vacaciones)", "type": "number", "default": 180, "min": 0, "max": 364 },
+        { "id": "incluir_20_dias", "label": "¿Incluir 20 días por año de servicio?", "type": "boolean", "default": true }
+      ],
+      "formula_texto": "Liquidación = Indemnización constitucional (90 días de salario) + 20 días de salario por año de servicio + Prima de antigüedad (12 días por año con salario topado a 2 salarios mínimos) + Aguinaldo proporcional + Vacaciones proporcionales + Prima vacacional del 25 %.",
+      "ejemplo": {
+        "escenario": "Despido injustificado con sueldo de $15,000 ($500 diarios), 5 años de antigüedad, 180 días trabajados en el año y 180 días desde el último aniversario, incluyendo los 20 días por año.",
+        "resultado": "3 meses: $45,000.00. 20 días por año: $50,000.00. Prima de antigüedad: $500 × 12 × 5 = $30,000.00. Aguinaldo proporcional: $3,698.63. Vacaciones proporcionales (22 días): $5,424.66. Prima vacacional: $1,356.16. Total: $135,479.45."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuánto me corresponde de liquidación si me despiden sin causa?",
+          "respuesta": "Tres meses de salario como indemnización constitucional, 12 días por año de prima de antigüedad y tus partes proporcionales de aguinaldo, vacaciones y prima vacacional. Si el patrón se niega a reinstalarte, se suman 20 días de salario por año trabajado."
+        },
+        {
+          "pregunta": "¿Qué es la indemnización de 20 días por año?",
+          "respuesta": "Es una indemnización adicional prevista en los artículos 49 y 50 de la LFT cuando el patrón se niega a reinstalar al trabajador despedido. En la práctica suele negociarse dentro de la liquidación, por eso esta calculadora te permite incluirla o no."
+        },
+        {
+          "pregunta": "¿Con qué salario se calcula la liquidación?",
+          "respuesta": "Con el salario diario integrado, que suma al salario base la parte proporcional de aguinaldo, prima vacacional y otras prestaciones. Esta calculadora usa el salario base, así que el monto real suele ser un poco mayor."
+        },
+        {
+          "pregunta": "¿Cuánto tiempo tengo para reclamar un despido injustificado?",
+          "respuesta": "Tienes 2 meses a partir del día siguiente al despido para presentar la demanda (artículo 518 LFT). Antes debes acudir al Centro Federal o Local de Conciliación."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-prima-vacacional-mexico",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Prima Vacacional México 2026",
+      "h1": "Calculadora de Prima Vacacional y Días de Vacaciones 2026",
+      "meta_description": "Calcula tus días de vacaciones según la tabla LFT 2026 (vacaciones dignas) y el monto de tu prima vacacional del 25 %, con su parte exenta de ISR hasta 15 UMA.",
+      "tipo_calculo": "mx_prima_vacacional",
+      "inputs": [
+        { "id": "sueldo_mensual", "label": "Sueldo mensual bruto ($)", "type": "number", "default": 12000, "min": 0 },
+        { "id": "anios_antiguedad", "label": "Años de antigüedad cumplidos", "type": "number", "default": 3, "min": 0 },
+        { "id": "porcentaje_prima", "label": "Porcentaje de prima vacacional (%)", "type": "number", "default": 25, "min": 0 }
+      ],
+      "formula_texto": "Días de vacaciones (LFT): 12 el primer año y 2 más por año hasta 20 días al quinto año; desde el sexto año, 2 días más por cada 5 años. Prima vacacional = Salario diario × Días de vacaciones × 25 %. Exenta de ISR hasta 15 UMA diarias (15 × $117.31 = $1,759.65).",
+      "ejemplo": {
+        "escenario": "Trabajador con sueldo de $12,000 ($400 diarios), 3 años de antigüedad cumplidos y prima vacacional del 25 %.",
+        "resultado": "Le corresponden 16 días de vacaciones ($6,400.00). Prima vacacional: $6,400 × 25 % = $1,600.00, totalmente exenta de ISR porque no supera 15 UMA ($1,759.65)."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cuántos días de vacaciones me tocan en 2026?",
+          "respuesta": "Desde la reforma de vacaciones dignas: 12 días al cumplir 1 año, 14 a los 2, 16 a los 3, 18 a los 4 y 20 a los 5 años. Del año 6 al 10 son 22 días, del 11 al 15 son 24, y así sumando 2 días cada 5 años."
+        },
+        {
+          "pregunta": "¿Qué es la prima vacacional y cuánto es?",
+          "respuesta": "Es un pago adicional para que disfrutes tus vacaciones. Por ley es de al menos el 25 % del salario correspondiente a tus días de vacaciones (artículo 80 LFT); algunas empresas pagan más."
+        },
+        {
+          "pregunta": "¿Cuándo se paga la prima vacacional?",
+          "respuesta": "Generalmente al salir de vacaciones o en la fecha que fije el contrato. Si terminas la relación laboral sin haberlas disfrutado, se paga en el finiquito junto con las vacaciones pendientes."
+        },
+        {
+          "pregunta": "¿La prima vacacional paga ISR?",
+          "respuesta": "Está exenta hasta 15 UMA diarias por año ($1,759.65 en 2026). Lo que exceda ese monto se considera ingreso gravado y puede tener retención de ISR."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-sueldo-neto-isr-mexico",
+      "categoria": "Tributario",
+      "titulo": "Calculadora de Sueldo Neto e ISR México 2026",
+      "h1": "Calculadora de Sueldo Neto 2026: ISR, subsidio e IMSS",
+      "meta_description": "Calcula tu sueldo neto mensual en México 2026: retención de ISR con la tabla vigente, subsidio para el empleo y cuota obrera del IMSS estimada.",
+      "tipo_calculo": "mx_sueldo_neto",
+      "inputs": [
+        { "id": "sueldo_mensual", "label": "Sueldo mensual bruto ($)", "type": "number", "default": 15000, "min": 0 }
+      ],
+      "formula_texto": "ISR = Cuota fija + (Sueldo − Límite inferior) × % del tramo (tarifa mensual del artículo 96 LISR, Anexo 8 RMF 2026). Si el sueldo no supera $11,492.66 se resta el subsidio para el empleo (15.02 % de la UMA mensual). Sueldo neto = Sueldo bruto − ISR retenido − Cuota obrera IMSS.",
+      "ejemplo": {
+        "escenario": "Sueldo mensual bruto de $15,000 (sin subsidio para el empleo, porque supera $11,492.66).",
+        "resultado": "ISR: $1,339.14 + ($15,000 − $14,644.65) × 17.92 % = $1,402.82. Cuota obrera IMSS estimada: $394.55. Sueldo neto mensual: $13,202.64."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cómo se calcula el ISR de mi sueldo en 2026?",
+          "respuesta": "Ubica tu sueldo mensual en la tabla del artículo 96 de la LISR, resta el límite inferior del tramo, multiplica el excedente por el porcentaje del tramo y suma la cuota fija. A ese resultado se le resta el subsidio para el empleo si te corresponde."
+        },
+        {
+          "pregunta": "¿Quién recibe el subsidio para el empleo en 2026?",
+          "respuesta": "Los trabajadores cuyo ingreso mensual no supera $11,492.66. El subsidio equivale al 15.02 % de la UMA mensual ($535.65) y se descuenta directamente del ISR; si es mayor que el impuesto, el ISR queda en cero."
+        },
+        {
+          "pregunta": "¿Cuánto me descuenta el IMSS de mi sueldo?",
+          "respuesta": "La cuota obrera suele rondar el 2.4 % al 2.8 % del salario base de cotización: invalidez y vida, cesantía y vejez, prestaciones en dinero, gastos médicos de pensionados y una parte por enfermedad cuando ganas más de 3 UMA."
+        },
+        {
+          "pregunta": "¿Por qué mi recibo de nómina no coincide exactamente?",
+          "respuesta": "Porque tu nómina puede incluir otras percepciones (bonos, vales, horas extra) y deducciones (Infonavit, Fonacot, caja de ahorro), además de un salario diario integrado distinto. Esta calculadora estima los descuentos de ley sobre el sueldo base."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-iva-mexico",
+      "categoria": "Tributario",
+      "titulo": "Calculadora de IVA México 2026 (16 %)",
+      "h1": "Calculadora de IVA 16 %: agregar o desglosar el IVA",
+      "meta_description": "Calcula el IVA del 16 % en México: agrega el IVA a un precio sin impuesto o desglosa el subtotal y el IVA incluidos en un precio final o una factura.",
+      "tipo_calculo": "mx_iva",
+      "inputs": [
+        { "id": "modo", "label": "¿Qué quieres calcular?", "type": "select", "options": ["agregar_iva", "desglosar_iva"], "default": "agregar_iva" },
+        { "id": "monto", "label": "Monto ($)", "type": "number", "default": 1000, "min": 0 }
+      ],
+      "formula_texto": "Agregar IVA: IVA = Subtotal × 16 %; Total = Subtotal × 1.16. Desglosar IVA: Subtotal = Total / 1.16; IVA = Total − Subtotal.",
+      "ejemplo": {
+        "escenario": "Agregar IVA a un servicio de $1,000 sin impuesto, y desglosar una factura de $1,160 con IVA incluido.",
+        "resultado": "Agregar: IVA = $160.00, total = $1,160.00. Desglosar: subtotal = $1,160 / 1.16 = $1,000.00 e IVA = $160.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cómo saco el 16 % de IVA de una cantidad?",
+          "respuesta": "Multiplica la cantidad sin IVA por 0.16 para obtener el impuesto, o por 1.16 para obtener el total con IVA. Por ejemplo, $1,000 + 16 % = $1,160."
+        },
+        {
+          "pregunta": "¿Cómo quito el IVA a un precio que ya lo incluye?",
+          "respuesta": "Divide el precio entre 1.16 para obtener el subtotal y resta ese subtotal del precio para obtener el IVA. Un error común es restar el 16 % directamente, lo que da un resultado incorrecto."
+        },
+        {
+          "pregunta": "¿Dónde se aplica el IVA del 8 %?",
+          "respuesta": "En la región fronteriza norte y sur existe un estímulo fiscal que reduce el IVA al 8 % para contribuyentes inscritos en el padrón correspondiente. En el resto del país la tasa general es del 16 %."
+        },
+        {
+          "pregunta": "¿Qué productos tienen IVA del 0 %?",
+          "respuesta": "La mayoría de los alimentos básicos no procesados, medicinas de patente, libros y algunos servicios agrícolas tributan a tasa 0 %. Otros actos, como la renta de casa habitación o la educación, están exentos."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-horas-extra-mexico",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Horas Extra México 2026 (Dobles y Triples)",
+      "h1": "Calculadora de Horas Extra Dobles y Triples 2026",
+      "meta_description": "Calcula cuánto te deben pagar por horas extra en México: las primeras 9 horas a la semana se pagan dobles y las adicionales triples, según la LFT.",
+      "tipo_calculo": "mx_horas_extra",
+      "inputs": [
+        { "id": "sueldo_mensual", "label": "Sueldo mensual bruto ($)", "type": "number", "default": 12000, "min": 0 },
+        { "id": "horas_dobles", "label": "Horas extra dobles en la semana (hasta 9)", "type": "number", "default": 9, "min": 0 },
+        { "id": "horas_triples", "label": "Horas extra triples (las que excedan 9 a la semana)", "type": "number", "default": 3, "min": 0 }
+      ],
+      "formula_texto": "Salario diario = Sueldo / 30. Valor hora normal = Salario diario / 8. Horas dobles = Horas × Valor hora × 2 (hasta 9 a la semana). Horas triples = Horas excedentes × Valor hora × 3.",
+      "ejemplo": {
+        "escenario": "Sueldo de $12,000 ($400 diarios; hora normal de $50) con 12 horas extra en la semana: 9 dobles y 3 triples.",
+        "resultado": "Horas dobles: 9 × $50 × 2 = $900.00. Horas triples: 3 × $50 × 3 = $450.00. Total por horas extra de la semana: $1,350.00."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Cómo se pagan las horas extra en México?",
+          "respuesta": "Las primeras 9 horas extra de la semana (máximo 3 horas diarias, 3 veces por semana) se pagan al doble del valor de la hora normal. Las que excedan esas 9 horas se pagan al triple (artículos 67 y 68 LFT)."
+        },
+        {
+          "pregunta": "¿Cómo calculo el valor de mi hora de trabajo?",
+          "respuesta": "Divide tu sueldo mensual entre 30 para obtener el salario diario y luego entre las horas de tu jornada (8 horas en jornada diurna)."
+        },
+        {
+          "pregunta": "¿Las horas extra pagan ISR?",
+          "respuesta": "Para trabajadores de salario mínimo están exentas. Para los demás, el 50 % del pago de horas dobles está exento hasta 5 UMA por semana; las horas triples y el excedente son ingreso gravado."
+        },
+        {
+          "pregunta": "¿Me pueden obligar a trabajar horas extra?",
+          "respuesta": "Solo dentro de los límites legales y por circunstancias extraordinarias. No estás obligado a trabajar más de 9 horas extra a la semana, y en ese caso el patrón debe pagarte las excedentes al triple."
+        }
+      ]
+    },
+    {
+      "slug": "calculadora-prima-antiguedad-mexico",
+      "categoria": "Laboral",
+      "titulo": "Calculadora de Prima de Antigüedad México 2026",
+      "h1": "Calculadora de Prima de Antigüedad 2026 (12 días por año)",
+      "meta_description": "Calcula tu prima de antigüedad en México: 12 días de salario por año de servicio con salario topado a 2 salarios mínimos, por despido, renuncia o fallecimiento.",
+      "tipo_calculo": "mx_prima_antiguedad",
+      "inputs": [
+        { "id": "sueldo_mensual", "label": "Sueldo mensual bruto ($)", "type": "number", "default": 30000, "min": 0 },
+        { "id": "anios_servicio", "label": "Años de servicio (puedes usar decimales)", "type": "number", "default": 10, "min": 0 },
+        { "id": "motivo", "label": "Motivo de la separación", "type": "select", "options": ["despido", "renuncia", "fallecimiento"], "default": "despido" }
+      ],
+      "formula_texto": "Salario base = Salario diario, con un tope de 2 salarios mínimos (2 × $315.04 = $630.08) y nunca menor a 1 salario mínimo. Prima de antigüedad = Salario base × 12 días × Años de servicio. En renuncia voluntaria solo procede con 15 años o más de servicio.",
+      "ejemplo": {
+        "escenario": "Despido de un trabajador con sueldo de $30,000 ($1,000 diarios) y 10 años de servicio.",
+        "resultado": "El salario diario supera el tope, así que se usan 2 salarios mínimos: $630.08. Días: 12 × 10 = 120. Prima de antigüedad: $630.08 × 120 = $75,609.60. Si fuera renuncia voluntaria con 10 años, no correspondería (se requieren 15)."
+      },
+      "faqs": [
+        {
+          "pregunta": "¿Qué es la prima de antigüedad?",
+          "respuesta": "Es un pago de 12 días de salario por cada año de servicio que reciben los trabajadores de planta al terminar la relación laboral, regulado por el artículo 162 de la Ley Federal del Trabajo."
+        },
+        {
+          "pregunta": "¿Me corresponde prima de antigüedad si renuncio?",
+          "respuesta": "Solo si tienes al menos 15 años de servicio. Si te despiden (con o sin causa justificada) o en caso de fallecimiento o incapacidad, se paga sin importar la antigüedad."
+        },
+        {
+          "pregunta": "¿Por qué mi salario se topa a 2 salarios mínimos?",
+          "respuesta": "Porque la ley establece que, si tu salario diario es mayor al doble del salario mínimo, la prima se calcula con ese doble. En 2026 el tope es de $630.08 diarios."
+        },
+        {
+          "pregunta": "¿La prima de antigüedad paga ISR?",
+          "respuesta": "Los pagos por separación (prima de antigüedad e indemnizaciones) están exentos hasta 90 UMA por cada año de servicio. El excedente se grava con una tasa especial calculada sobre tu último sueldo."
+        }
+      ]
+    }
+  ]
+}
